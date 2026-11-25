@@ -6,6 +6,7 @@ export const SUBMIT_COMMUNITY_JOIN = gql`
       success
       message
       token
+      verification_dev_code
       user {
         id
         full_name

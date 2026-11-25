@@ -162,6 +162,7 @@ export const REGISTER_MUTATION = gql`
     register(input: $input) {
       success
       message
+      dev_code
       user {
         ...UserFields
       }

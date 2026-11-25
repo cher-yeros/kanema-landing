@@ -307,7 +307,7 @@ Full schema: `kanema-backend/src/schema/marketplace.schema.graphql`
 
 ### Filter & sort
 
-**Filter** (`MarketplaceListingsFilter`):
+**Filter** (`MarketplaceFilter`):
 
 - `listing_type`, `category_slug`, `brand`, `condition`, `location`
 - `min_price`, `max_price`, `search`

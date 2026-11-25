@@ -73,6 +73,7 @@ export type RegisterMutation = {
   register: {
     success: boolean;
     message: string;
+    dev_code?: string | null;
     user: GqlUser | null;
   };
 };

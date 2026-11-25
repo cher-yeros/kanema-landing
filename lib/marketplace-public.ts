@@ -191,7 +191,7 @@ export async function fetchMarketplaceListings(options?: {
     marketplaceListings: PublicMarketplaceListing[];
   }>(
     `
-      query MarketplaceListings($filter: MarketplaceListingsFilter, $sort: MarketplaceListingSort, $limit: Int, $skip: Int) {
+      query MarketplaceListings($filter: MarketplaceFilter, $sort: MarketplaceListingSort, $limit: Int, $skip: Int) {
         marketplaceListings(filter: $filter, sort: $sort, limit: $limit, skip: $skip) {
           ${LISTING_FIELDS}
         }

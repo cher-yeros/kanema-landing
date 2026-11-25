@@ -16,6 +16,8 @@ import { formatEthiopiaPhoneForApi } from "@/lib/ethiopia-phone";
 import { setAuthSession } from "@/lib/store/auth-slice";
 import { useAppDispatch } from "@/lib/store/hooks";
 
+import { SmsVerifyForm } from "@/components/auth/SmsVerifyForm";
+
 import { CommunityInterestsField } from "./CommunityInterestsField";
 import { EthiopiaPhoneInput } from "./EthiopiaPhoneInput";
 import { ProfilePictureUpload } from "./ProfilePictureUpload";
@@ -47,9 +49,12 @@ type SubmitCommunityJoinMutationData = {
     success: boolean;
     message?: string | null;
     token?: string | null;
+    verification_dev_code?: string | null;
     user?: {
       id: string;
       full_name: string;
+      phone?: string | null;
+      is_verified?: boolean | null;
     } | null;
   };
 };
@@ -57,8 +62,10 @@ type SubmitCommunityJoinMutationData = {
 export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const [banner, setBanner] = useState<"idle" | "sent">("idle");
+  const [banner, setBanner] = useState<"idle" | "sent" | "verify">("idle");
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [verifyPhone, setVerifyPhone] = useState<string | null>(null);
+  const [verifyDevCode, setVerifyDevCode] = useState<string | null>(null);
 
   const [createCommunityRequest] = useMutation(SUBMIT_COMMUNITY_JOIN);
   const { data: interestsData, loading: interestsLoading } =
@@ -143,10 +150,27 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
             },
           }),
         );
-        if (nextUrl) {
-          router.push(nextUrl);
-          return;
-        }
+      }
+
+      const phone =
+        payload.user?.phone?.trim() ||
+        formatEthiopiaPhoneForApi(values.phone);
+      const needsVerify = payload.user?.is_verified !== true;
+
+      if (needsVerify && phone) {
+        setVerifyPhone(phone);
+        setVerifyDevCode(payload.verification_dev_code ?? null);
+        setSuccessMessage(
+          payload.message?.trim() ||
+            "Account created. Enter the SMS code to verify your phone.",
+        );
+        setBanner("verify");
+        return;
+      }
+
+      if (nextUrl) {
+        router.push(nextUrl);
+        return;
       }
 
       reset(joinCommunityFormDefaultValues);
@@ -238,13 +262,39 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
           <div className="form-panel">
             <div className="form-intro">
               <i className="bi bi-people" />
-              <h3>Community membership form</h3>
+              <h3>
+                {banner === "verify"
+                  ? "Verify your phone"
+                  : "Community membership form"}
+              </h3>
               <p>
-                Share your details and interests. (We won’t publish this info—it
-                is only for coordination.)
+                {banner === "verify"
+                  ? successMessage ||
+                    "Enter the SMS code we sent to finish joining Canma."
+                  : "Share your details and interests. Your phone number is your account ID for sign-in and SMS verification."}
               </p>
             </div>
 
+            {banner === "verify" && verifyPhone ? (
+              <div className="php-email-form">
+                <SmsVerifyForm
+                  phone={verifyPhone}
+                  initialDevCode={verifyDevCode}
+                  autoSendOnMount={!verifyDevCode}
+                  submitLabel="Confirm & continue"
+                  onVerified={() => {
+                    if (nextUrl) {
+                      router.push(nextUrl);
+                      return;
+                    }
+                    setBanner("sent");
+                    setSuccessMessage(
+                      "You’re verified. Welcome to Canma — your application is pending review.",
+                    );
+                  }}
+                />
+              </div>
+            ) : (
             <form
               className="php-email-form"
               noValidate
@@ -503,6 +553,7 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
                 <span>{buttonLabel}</span>
               </button>
             </form>
+            )}
           </div>
         </div>
       </div>

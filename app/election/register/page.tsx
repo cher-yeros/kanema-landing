@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
+import { SmsVerifyForm } from "@/components/auth/SmsVerifyForm";
+import { EthiopiaPhoneInput } from "@/components/community/EthiopiaPhoneInput";
+import {
+  formatEthiopiaPhoneForApi,
+  isValidEthiopiaLocalPhone,
+} from "@/lib/ethiopia-phone";
 import { REGISTER_MUTATION } from "@/lib/election-graphql";
 import type { RegisterMutation } from "@/types/election-apollo";
 
@@ -11,7 +17,9 @@ export default function ElectionRegisterPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [step, setStep] = useState<"register" | "verify" | "done">("register");
+  const [verifyPhone, setVerifyPhone] = useState("");
+  const [devCode, setDevCode] = useState<string | null>(null);
 
   const [register, { loading }] =
     useMutation<RegisterMutation>(REGISTER_MUTATION);
@@ -19,11 +27,16 @@ export default function ElectionRegisterPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!isValidEthiopiaLocalPhone(phone)) {
+      setError("Enter a valid 9-digit mobile number starting with 9 or 7.");
+      return;
+    }
+    const apiPhone = formatEthiopiaPhoneForApi(phone);
     try {
       const res = await register({
         variables: {
           input: {
-            phone: phone.trim(),
+            phone: apiPhone,
             password,
             ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
           },
@@ -34,7 +47,9 @@ export default function ElectionRegisterPage() {
         setError(payload?.message ?? "Registration failed.");
         return;
       }
-      setDone(true);
+      setVerifyPhone(apiPhone);
+      setDevCode(payload.dev_code ?? null);
+      setStep("verify");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Registration failed.");
     }
@@ -45,9 +60,8 @@ export default function ElectionRegisterPage() {
       <div className="container section-title" data-aos="fade-up">
         <h1>Create your member account</h1>
         <p>
-          Your phone number is your unique identity—use international format
-          (for example +251911234567). Email is optional; if you skip it, you
-          will still sign in with your phone and password.
+          Your phone number is your unique identity. We’ll send an SMS code to
+          verify it before you can vote and use member features.
         </p>
       </div>
 
@@ -56,11 +70,10 @@ export default function ElectionRegisterPage() {
           <div className="col-lg-5">
             <div className="info-panel">
               <div className="panel-content">
-                <h3>Two quick steps</h3>
+                <h3>Three quick steps</h3>
                 <ol className="ps-3 mb-0 small">
-                  <li className="mb-2">
-                    Register here with phone and password.
-                  </li>
+                  <li className="mb-2">Register with phone and password.</li>
+                  <li className="mb-2">Confirm the SMS code we send.</li>
                   <li>Sign in and return to the ballot when voting is open.</li>
                 </ol>
                 <div className="d-flex flex-wrap gap-2 mt-4">
@@ -81,14 +94,26 @@ export default function ElectionRegisterPage() {
             <div className="form-panel">
               <div className="form-intro">
                 <i className="bi bi-person-plus" />
-                <h3>Register</h3>
-                <p>Password must be at least 8 characters.</p>
+                <h3>
+                  {step === "verify"
+                    ? "Verify your phone"
+                    : step === "done"
+                      ? "You’re ready"
+                      : "Register"}
+                </h3>
+                <p>
+                  {step === "verify"
+                    ? "Enter the SMS code to verify your account."
+                    : step === "done"
+                      ? "Your phone is verified. Sign in to continue."
+                      : "Password must be at least 8 characters."}
+                </p>
               </div>
 
-              {done ? (
+              {step === "done" ? (
                 <div className="alert alert-success" role="status">
-                  <strong>Account created.</strong> Sign in and you can vote
-                  when the window is open.
+                  <strong>Verified.</strong> Sign in with your phone and
+                  password to vote when the window is open.
                   <div className="mt-3">
                     <Link
                       href="/election/login"
@@ -98,6 +123,14 @@ export default function ElectionRegisterPage() {
                     </Link>
                   </div>
                 </div>
+              ) : step === "verify" ? (
+                <SmsVerifyForm
+                  phone={verifyPhone}
+                  initialDevCode={devCode}
+                  autoSendOnMount={!devCode}
+                  submitLabel="Confirm verification"
+                  onVerified={() => setStep("done")}
+                />
               ) : (
                 <form
                   className="php-email-form"
@@ -105,15 +138,16 @@ export default function ElectionRegisterPage() {
                 >
                   <div className="row g-3">
                     <div className="col-12">
-                      <label className="form-label">Mobile phone</label>
-                      <input
-                        type="tel"
-                        className="form-control"
-                        placeholder="+251911234567"
+                      <label
+                        htmlFor="election-register-phone"
+                        className="form-label"
+                      >
+                        Mobile phone
+                      </label>
+                      <EthiopiaPhoneInput
+                        id="election-register-phone"
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        autoComplete="tel"
-                        required
+                        onChange={setPhone}
                       />
                     </div>
                     <div className="col-12">

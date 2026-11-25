@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@apollo/client/react";
+import { useApolloClient, useQuery } from "@apollo/client/react";
 import { useEffect, useMemo } from "react";
 
 import { communityMemberPath } from "@/lib/site-url";
@@ -22,7 +22,8 @@ import {
   selectAuthToken,
   selectIsAuthenticated,
 } from "@/lib/store/auth-selectors";
-import { useAppSelector } from "@/lib/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { logoutCanmaSession } from "@/lib/store/imperative-auth";
 import type { GqlUser } from "@/types/election-apollo";
 
 type CommunityJoinProfile = {
@@ -113,11 +114,16 @@ function ProfileField({
 
 export default function ProfilePage() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const apolloClient = useApolloClient();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const token = useAppSelector(selectAuthToken);
-  const { data, loading } = useQuery<MyProfileQuery>(MY_PROFILE_QUERY, {
-    skip: !token,
-  });
+  const { data, loading, error, refetch } = useQuery<MyProfileQuery>(
+    MY_PROFILE_QUERY,
+    {
+      skip: !token,
+    },
+  );
   const { data: interestsData } = useQuery<CommunityJoinInterestsQuery>(
     COMMUNITY_JOIN_INTERESTS_QUERY,
     {
@@ -130,22 +136,64 @@ export default function ProfilePage() {
   );
   const me = data?.me;
   const communityJoin = data?.myCommunityJoin;
+  const profileUnavailable = Boolean(token) && !loading && !me;
 
+  // Only unauthenticated visitors go to join. Never bounce authenticated users
+  // there when `me` is missing — join immediately sends them back to /profile
+  // and that pair loops forever (nav flickers Community ↔ profile).
   useEffect(() => {
     if (!isAuthenticated) {
-      router.replace(`/community/join?next=${encodeURIComponent("/profile")}`);
-      return;
+      router.replace(
+        `/community/join?mode=signin&next=${encodeURIComponent("/profile")}`,
+      );
     }
-    if (!loading && !me) {
-      router.replace(`/community/join?next=${encodeURIComponent("/profile")}`);
-    }
-  }, [isAuthenticated, loading, me, router]);
+  }, [isAuthenticated, router]);
 
-  if (!isAuthenticated || loading || !me) {
+  // Drop a dead session so "Sign in" is reachable (join redirects if token still set).
+  useEffect(() => {
+    if (!profileUnavailable || error) return;
+    void logoutCanmaSession({ dispatch, apolloClient });
+  }, [apolloClient, dispatch, error, profileUnavailable]);
+
+  if (!isAuthenticated || (Boolean(token) && loading && !me)) {
     return (
       <section className="profile-section profile-section--loading">
         <div className="container text-center py-5">
           <p className="text-muted mb-0">Loading your profile…</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!me) {
+    return (
+      <section className="profile-section profile-section--loading">
+        <div className="container text-center py-5">
+          <p className="text-muted mb-3">
+            {error
+              ? "We couldn’t load your profile. Please try again."
+              : "Your session couldn’t load a profile. Sign in again to continue."}
+          </p>
+          <div className="d-flex justify-content-center gap-2 flex-wrap">
+            {error ? (
+              <button
+                type="button"
+                className="btn btn-accent btn-sm"
+                onClick={() => void refetch()}
+              >
+                Retry
+              </button>
+            ) : null}
+            <Link
+              className="btn btn-ghost btn-sm"
+              href={`/community/join?mode=signin&next=${encodeURIComponent("/profile")}`}
+            >
+              Sign in
+            </Link>
+            <Link className="btn btn-ghost btn-sm" href="/community">
+              Back to community
+            </Link>
+          </div>
         </div>
       </section>
     );
