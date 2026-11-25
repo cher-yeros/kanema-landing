@@ -10,7 +10,6 @@ export default function ElectionRegisterPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
@@ -27,7 +26,6 @@ export default function ElectionRegisterPage() {
             phone: phone.trim(),
             password,
             ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
-            ...(email.trim() ? { email: email.trim() } : {}),
           },
         },
       });
@@ -142,19 +140,6 @@ export default function ElectionRegisterPage() {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         autoComplete="name"
-                      />
-                    </div>
-                    <div className="col-12">
-                      <label className="form-label">
-                        Email <span className="text-muted">(optional)</span>
-                      </label>
-                      <input
-                        type="email"
-                        className="form-control"
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        autoComplete="email"
                       />
                     </div>
                   </div>

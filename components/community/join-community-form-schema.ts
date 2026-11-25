@@ -18,11 +18,6 @@ export function createJoinCommunityFormSchema(interestIds: string[]) {
   return yup.object({
     [JOIN_COMMUNITY_HONEYPOT_FIELD]: yup.string().default(""),
     fullName: yup.string().trim().required("Please provide your full name."),
-    email: yup
-      .string()
-      .trim()
-      .required("Please provide your email.")
-      .email("Please enter a valid email address."),
     phone: yup
       .string()
       .trim()
@@ -67,7 +62,6 @@ export type JoinCommunityFormValues = yup.InferType<
 export const joinCommunityFormDefaultValues: JoinCommunityFormValues = {
   [JOIN_COMMUNITY_HONEYPOT_FIELD]: "",
   fullName: "",
-  email: "",
   phone: "",
   password: "",
   confirmPassword: "",

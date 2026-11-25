@@ -261,7 +261,6 @@ export function CommunityMemberProfileClient({
                   <h2 className="community-member-card__title">Account</h2>
                 </div>
                 <dl className="community-member-fields">
-                  <ProfileField label="Email" value={ownProfileData.me.email} />
                   <ProfileField label="Phone" value={ownProfileData.me.phone} />
                 </dl>
                 <Link href="/profile" className="btn btn-sm btn-accent mt-3">

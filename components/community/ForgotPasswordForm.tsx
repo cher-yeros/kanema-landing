@@ -15,8 +15,6 @@ import { useAppDispatch } from "@/lib/store/hooks";
 
 import { EthiopiaPhoneInput } from "./EthiopiaPhoneInput";
 
-type Channel = "PHONE" | "EMAIL";
-
 type RequestData = {
   requestPasswordReset: {
     success: boolean;
@@ -41,9 +39,7 @@ export function ForgotPasswordForm({
 }) {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const [channel, setChannel] = useState<Channel>("PHONE");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -58,13 +54,9 @@ export function ForgotPasswordForm({
   const [resetPassword, { loading: resetting }] =
     useMutation<ResetData>(RESET_PASSWORD);
 
-  function identifierForApi(): string | null {
-    if (channel === "PHONE") {
-      if (!isValidEthiopiaLocalPhone(phone)) return null;
-      return formatEthiopiaPhoneForApi(phone);
-    }
-    const trimmed = email.trim().toLowerCase();
-    return trimmed.includes("@") ? trimmed : null;
+  function phoneForApi(): string | null {
+    if (!isValidEthiopiaLocalPhone(phone)) return null;
+    return formatEthiopiaPhoneForApi(phone);
   }
 
   async function onRequest(e: React.FormEvent) {
@@ -72,18 +64,14 @@ export function ForgotPasswordForm({
     setError(null);
     setInfo(null);
     setDevCode(null);
-    const identifier = identifierForApi();
+    const identifier = phoneForApi();
     if (!identifier) {
-      setError(
-        channel === "PHONE"
-          ? "Enter a valid 9-digit mobile number starting with 9 or 7."
-          : "Enter a valid email address.",
-      );
+      setError("Enter a valid 9-digit mobile number starting with 9 or 7.");
       return;
     }
     try {
       const res = await requestReset({
-        variables: { input: { identifier, channel } },
+        variables: { input: { identifier, channel: "PHONE" } },
       });
       const payload = res.data?.requestPasswordReset;
       if (!payload?.success) {
@@ -108,9 +96,9 @@ export function ForgotPasswordForm({
     e.preventDefault();
     setError(null);
     setInfo(null);
-    const identifier = identifierForApi();
+    const identifier = phoneForApi();
     if (!identifier) {
-      setError("Invalid account identifier.");
+      setError("Enter a valid 9-digit mobile number starting with 9 or 7.");
       return;
     }
     if (code.trim().length < 4) {
@@ -130,7 +118,7 @@ export function ForgotPasswordForm({
         variables: {
           input: {
             identifier,
-            channel,
+            channel: "PHONE",
             code: code.trim(),
             new_password: password,
           },
@@ -169,65 +157,23 @@ export function ForgotPasswordForm({
         <h3 className="h5 mb-1">Reset password</h3>
         <p className="mb-0 small text-muted">
           {step === "request"
-            ? channel === "PHONE"
-              ? "Enter the phone number on your Canma account. We’ll send a one-time code by SMS."
-              : "Enter the email on your Canma account. We’ll still send the reset code by SMS to your registered phone."
+            ? "Enter the phone number on your Canma account. We’ll send a one-time code by SMS."
             : "Enter the SMS code and choose a new password."}
         </p>
       </div>
 
       <div className="row g-3">
         <div className="col-12">
-          <label className="form-label">Account</label>
-          <div className="d-flex gap-2">
-            <button
-              type="button"
-              className={`btn btn-sm ${channel === "PHONE" ? "btn-accent" : "btn-ghost"}`}
-              onClick={() => setChannel("PHONE")}
-              disabled={step === "reset"}
-            >
-              Phone (SMS)
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${channel === "EMAIL" ? "btn-accent" : "btn-ghost"}`}
-              onClick={() => setChannel("EMAIL")}
-              disabled={step === "reset"}
-            >
-              Email
-            </button>
-          </div>
+          <label htmlFor="forgot-phone" className="form-label">
+            Phone number
+          </label>
+          <EthiopiaPhoneInput
+            id="forgot-phone"
+            value={phone}
+            onChange={setPhone}
+            disabled={step === "reset"}
+          />
         </div>
-
-        {channel === "PHONE" ? (
-          <div className="col-12">
-            <label htmlFor="forgot-phone" className="form-label">
-              Phone number
-            </label>
-            <EthiopiaPhoneInput
-              id="forgot-phone"
-              value={phone}
-              onChange={setPhone}
-              disabled={step === "reset"}
-            />
-          </div>
-        ) : (
-          <div className="col-12">
-            <label htmlFor="forgot-email" className="form-label">
-              Email
-            </label>
-            <input
-              id="forgot-email"
-              type="email"
-              className="form-control"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={step === "reset"}
-              required
-            />
-          </div>
-        )}
 
         {step === "reset" ? (
           <>

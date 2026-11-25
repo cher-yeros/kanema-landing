@@ -19,14 +19,10 @@ import { EthiopiaPhoneInput } from "@/components/community/EthiopiaPhoneInput";
 import { getStoredToken } from "@/lib/store/imperative-auth";
 import { useAppSelector } from "@/lib/store/hooks";
 
-type Channel = "PHONE" | "EMAIL";
-
 export default function ElectionVerifyPage() {
   const sessionToken = useAppSelector((s) => s.auth.token);
   const client = useApolloClient();
-  const [channel, setChannel] = useState<Channel>("PHONE");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -40,13 +36,9 @@ export default function ElectionVerifyPage() {
   const [verifyOtp, { loading: verLoading }] =
     useMutation<VerifyOtpMutation>(VERIFY_OTP_MUTATION);
 
-  function identifierForApi(): string | null {
-    if (channel === "PHONE") {
-      if (!isValidEthiopiaLocalPhone(phone)) return null;
-      return formatEthiopiaPhoneForApi(phone);
-    }
-    const trimmed = email.trim().toLowerCase();
-    return trimmed.includes("@") ? trimmed : null;
+  function phoneForApi(): string | null {
+    if (!isValidEthiopiaLocalPhone(phone)) return null;
+    return formatEthiopiaPhoneForApi(phone);
   }
 
   async function onRequest(e: React.FormEvent) {
@@ -54,19 +46,15 @@ export default function ElectionVerifyPage() {
     setError(null);
     setInfo(null);
     setDevCode(null);
-    const identifier = identifierForApi();
+    const identifier = phoneForApi();
     if (!identifier) {
-      setError(
-        channel === "PHONE"
-          ? "Enter a valid 9-digit mobile number starting with 9 or 7."
-          : "Enter a valid email address.",
-      );
+      setError("Enter a valid 9-digit mobile number starting with 9 or 7.");
       return;
     }
     try {
       const res = await requestOtp({
         variables: {
-          input: { identifier, channel },
+          input: { identifier, channel: "PHONE" },
         },
       });
       const p = res.data?.requestVerificationOtp;
@@ -88,9 +76,9 @@ export default function ElectionVerifyPage() {
     e.preventDefault();
     setError(null);
     setInfo(null);
-    const identifier = identifierForApi();
+    const identifier = phoneForApi();
     if (!identifier) {
-      setError("Invalid account identifier.");
+      setError("Enter a valid 9-digit mobile number starting with 9 or 7.");
       return;
     }
     try {
@@ -98,7 +86,7 @@ export default function ElectionVerifyPage() {
         variables: {
           input: {
             identifier,
-            channel,
+            channel: "PHONE",
             code: code.trim(),
           },
         },
@@ -190,57 +178,14 @@ export default function ElectionVerifyPage() {
                   >
                     <div className="row g-3">
                       <div className="col-12">
-                        <label className="form-label">Look up account by</label>
-                        <select
-                          className="form-select"
-                          value={channel}
-                          onChange={(e) =>
-                            setChannel(e.target.value as Channel)
-                          }
-                        >
-                          <option value="PHONE">Phone (SMS)</option>
-                          <option value="EMAIL">Email</option>
-                        </select>
-                      </div>
-                      <div className="col-12">
-                        {channel === "PHONE" ? (
-                          <>
-                            <label
-                              htmlFor="verify-phone"
-                              className="form-label"
-                            >
-                              Phone number
-                            </label>
-                            <EthiopiaPhoneInput
-                              id="verify-phone"
-                              value={phone}
-                              onChange={setPhone}
-                            />
-                          </>
-                        ) : (
-                          <>
-                            <label
-                              htmlFor="verify-email"
-                              className="form-label"
-                            >
-                              Email address
-                            </label>
-                            <input
-                              id="verify-email"
-                              type="email"
-                              className="form-control"
-                              placeholder="you@example.com"
-                              value={email}
-                              onChange={(e) => setEmail(e.target.value)}
-                              autoComplete="email"
-                              required
-                            />
-                            <p className="form-text mb-0">
-                              The verification code is still delivered by SMS to
-                              the phone on that account.
-                            </p>
-                          </>
-                        )}
+                        <label htmlFor="verify-phone" className="form-label">
+                          Phone number
+                        </label>
+                        <EthiopiaPhoneInput
+                          id="verify-phone"
+                          value={phone}
+                          onChange={setPhone}
+                        />
                       </div>
                     </div>
                     {error ? (

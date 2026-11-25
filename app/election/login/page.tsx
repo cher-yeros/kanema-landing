@@ -4,6 +4,11 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@apollo/client/react";
+import { EthiopiaPhoneInput } from "@/components/community/EthiopiaPhoneInput";
+import {
+  formatEthiopiaPhoneForApi,
+  isValidEthiopiaLocalPhone,
+} from "@/lib/ethiopia-phone";
 import { LOGIN_MUTATION } from "@/lib/election-graphql";
 import type { LoginMutation } from "@/types/election-apollo";
 import { useAppDispatch } from "@/lib/store/hooks";
@@ -20,7 +25,7 @@ function ElectionLoginInner() {
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
 
-  const [identifier, setIdentifier] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +39,11 @@ function ElectionLoginInner() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!isValidEthiopiaLocalPhone(phone)) {
+      setError("Enter a valid 9-digit mobile number starting with 9 or 7.");
+      return;
+    }
+    const identifier = formatEthiopiaPhoneForApi(phone);
     try {
       const res = await login({
         variables: { input: { identifier, password } },
@@ -140,15 +150,16 @@ function ElectionLoginInner() {
               >
                 <div className="row g-3">
                   <div className="col-12">
-                    <label className="form-label">Email or phone</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="+251… or you@example.com"
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      autoComplete="username"
-                      required
+                    <label
+                      htmlFor="election-login-phone"
+                      className="form-label"
+                    >
+                      Phone number
+                    </label>
+                    <EthiopiaPhoneInput
+                      id="election-login-phone"
+                      value={phone}
+                      onChange={setPhone}
                     />
                   </div>
                   <div className="col-12">

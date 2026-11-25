@@ -249,7 +249,6 @@ export default function ProfilePage() {
               </div>
               <dl className="profile-fields">
                 <ProfileField label="Full name" value={me.full_name} />
-                <ProfileField label="Email" value={me.email} />
                 <ProfileField label="Phone" value={me.phone} />
                 <ProfileField
                   label="Member since"

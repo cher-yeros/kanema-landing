@@ -106,7 +106,6 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
         variables: {
           input: {
             full_name: values.fullName.trim(),
-            email: values.email.trim(),
             phone: formatEthiopiaPhoneForApi(values.phone),
             password: values.password,
             city: values.city?.trim(),
@@ -293,24 +292,6 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
                     </div>
                   ) : null}
                 </div>
-                <div className="col-sm-6">
-                  <label htmlFor="join-community-email" className="form-label">
-                    Email Address
-                  </label>
-                  <input
-                    id="join-community-email"
-                    type="email"
-                    autoComplete="email"
-                    className={`form-control${errors.email ? " is-invalid" : ""}`}
-                    placeholder="you@example.com"
-                    {...register("email")}
-                  />
-                  {errors.email?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.email.message}
-                    </div>
-                  ) : null}
-                </div>
 
                 <div className="col-sm-6">
                   <label htmlFor="join-community-phone" className="form-label">
@@ -333,6 +314,10 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
                       {errors.phone.message}
                     </div>
                   ) : null}
+                  <p className="form-text mb-0">
+                    Your phone number is your account ID for sign-in and SMS
+                    verification.
+                  </p>
                 </div>
                 <div className="col-sm-6">
                   <label htmlFor="join-community-city" className="form-label">

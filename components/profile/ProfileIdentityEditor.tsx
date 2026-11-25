@@ -265,23 +265,6 @@ export function ProfileIdentityEditor({
               </div>
 
               <div className="col-md-6">
-                <label htmlFor="profile-identity-email" className="form-label">
-                  Email
-                </label>
-                <input
-                  id="profile-identity-email"
-                  type="email"
-                  className="form-control"
-                  value={me.email}
-                  readOnly
-                  disabled
-                />
-                <p className="small text-secondary mb-0 mt-1">
-                  Contact support to change your email address.
-                </p>
-              </div>
-
-              <div className="col-md-6">
                 <label htmlFor="profile-identity-phone" className="form-label">
                   Phone
                 </label>
