@@ -11,6 +11,8 @@ export function filterCommunityMembers(
   return members.filter((member) => {
     const haystack = [
       member.full_name,
+      member.username,
+      member.slug,
       member.city,
       communityRoleLabel(member.role),
       member.message,

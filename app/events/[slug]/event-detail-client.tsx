@@ -11,6 +11,7 @@ import {
   PAYMENT_SETTINGS_QUERY,
   REGISTER_FOR_EVENT_MUTATION,
 } from "@/lib/events-graphql";
+import { resolveCanmaMediaUrl } from "@/lib/graphql-env";
 import { MY_COMMUNITY_JOIN_QUERY } from "@/lib/graphql/community-join";
 import type { PublicEvent } from "@/lib/public-graphql";
 import type { MeQuery } from "@/types/auth-apollo";
@@ -137,6 +138,7 @@ export function EventDetailClient({ event }: { event: PublicEvent }) {
   const hasTicket =
     registration?.payment_status === "CONFIRMED" ||
     registration?.payment_status === "FREE";
+  const coverSrc = resolveCanmaMediaUrl(event.cover_url);
 
   async function startChapaCheckout() {
     setPaymentError(null);
@@ -217,10 +219,10 @@ export function EventDetailClient({ event }: { event: PublicEvent }) {
           <div className="col-lg-8">
             <div className="event-detail-cover-wrap mb-4">
               <EventStatusRibbon isPast={event.is_past} />
-              {event.cover_url ? (
+              {coverSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={event.cover_url}
+                  src={coverSrc}
                   alt={event.title}
                   className="event-detail-cover"
                 />
@@ -368,7 +370,7 @@ export function EventDetailClient({ event }: { event: PublicEvent }) {
                       instructions above.
                     </p>
                     <span className="badge text-bg-warning">
-                      Payment pending confirmation
+                      Awaiting your payment
                     </span>
                   </>
                 ) : hasTicket ? (

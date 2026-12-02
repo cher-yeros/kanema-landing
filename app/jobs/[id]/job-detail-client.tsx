@@ -25,6 +25,11 @@ import {
   formatJobSchedule,
   formatPostedLabel,
   getJobTags,
+  jobCanAddBoosts,
+  jobHasSocialBoost,
+  jobIsFeatured,
+  jobIsHomepageSpotlight,
+  jobIsUrgent,
 } from "@/lib/jobs-board-utils";
 import { jobPostingTypeLabel } from "@/lib/jobs-filter-config";
 
@@ -92,7 +97,7 @@ export function JobDetailClient({
     job.status === "OPEN" &&
     (paymentStatus === "FREE" || paymentStatus === "CONFIRMED");
   const awaitingPayment = job.status === "OPEN" && paymentStatus === "PENDING";
-  const liveFree = job.status === "OPEN" && paymentStatus === "FREE";
+  const canAddBoosts = jobCanAddBoosts(job);
   const underReview = job.status === "PENDING_REVIEW";
   const rejected = job.status === "REJECTED";
   const existingApplication = appsData?.myJobApplications?.find(
@@ -192,16 +197,16 @@ export function JobDetailClient({
 
         <div className="d-flex flex-wrap align-items-start gap-2 mb-3">
           <span className="featured-tag">{typeLabel}</span>
-          {job.boost_ids?.includes("featured") ? (
+          {jobIsFeatured(job) ? (
             <span className="featured-tag">Featured</span>
           ) : null}
-          {job.boost_ids?.includes("urgent") ? (
+          {jobIsUrgent(job) ? (
             <span className="featured-tag">Urgent hiring</span>
           ) : null}
-          {job.boost_ids?.includes("homepage") ? (
+          {jobIsHomepageSpotlight(job) ? (
             <span className="featured-tag">Homepage spotlight</span>
           ) : null}
-          {job.boost_ids?.includes("social") ? (
+          {jobHasSocialBoost(job) ? (
             <span className="featured-tag">
               {job.social_promoted_at
                 ? "Social posted"
@@ -366,15 +371,17 @@ export function JobDetailClient({
         </div>
       ) : null}
 
-      {isEmployer && liveFree ? (
+      {isEmployer && canAddBoosts ? (
         <div className="info-box mb-5">
           <h3 className="h5 mb-2">Boost this live posting</h3>
           <p className="mb-3">
-            Your role is live. Optionally add visibility boosts at checkout.
+            Your role is live. Add any visibility boosts you have not purchased
+            yet.
           </p>
           <JobPaymentBoostsPanel
             jobId={job.id}
             mode="boosts_only"
+            existingBoostIds={job.boost_ids ?? []}
             chapaEnabled={chapaEnabled}
           />
           <div className="mt-3">
@@ -411,7 +418,7 @@ export function JobDetailClient({
         </div>
       ) : null}
 
-      {isEmployer && isLive && !liveFree ? (
+      {isEmployer && isLive && !canAddBoosts ? (
         <div className="info-box mb-5">
           <h3 className="h5 mb-2">You posted this role</h3>
           <p className="mb-3">

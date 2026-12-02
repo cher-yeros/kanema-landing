@@ -77,7 +77,7 @@ function mapFeaturedMember(member: PublicCommunityMember): LeaderSlide {
     text:
       member.message?.trim() ||
       "Featured Canma community member sharing craft and industry perspective.",
-    profileHref: communityMemberPath(member.slug),
+    profileHref: communityMemberPath(member.username || member.slug),
   };
 }
 

@@ -6,6 +6,12 @@ import { useCallback, useEffect, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import { createPortal } from "react-dom";
 
+import {
+  AVATAR_ASPECT_HINT,
+  AVATAR_ASPECT_LABEL,
+  AVATAR_ASPECT_RATIO,
+} from "@/lib/avatar-aspect";
+
 type SquarePhotoCropModalProps = {
   open: boolean;
   imageSrc: string;
@@ -68,18 +74,25 @@ export function SquarePhotoCropModal({
               />
             </div>
             <div className="modal-body pt-2">
-              <p className="small text-muted mb-3">
-                Drag to reposition and use the slider to zoom. Your photo will
-                be saved as a square.
+              <p className="small text-muted mb-2">
+                Drag to reposition and zoom to fill the frame. Profile photos
+                are saved at a fixed <strong>{AVATAR_ASPECT_LABEL}</strong>{" "}
+                square so they fit web and the app.
+              </p>
+              <p className="small mb-3">
+                <span className="badge text-bg-secondary me-2">
+                  {AVATAR_ASPECT_LABEL}
+                </span>
+                <span className="text-muted">{AVATAR_ASPECT_HINT}</span>
               </p>
               <div className="position-relative overflow-hidden square-photo-crop-dialog__crop-stage">
                 <Cropper
                   image={imageSrc}
                   crop={crop}
                   zoom={zoom}
-                  aspect={1}
-                  cropShape="rect"
-                  showGrid={false}
+                  aspect={AVATAR_ASPECT_RATIO}
+                  cropShape="round"
+                  showGrid
                   onCropChange={setCrop}
                   onZoomChange={setZoom}
                   onCropComplete={onCropComplete}

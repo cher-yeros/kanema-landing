@@ -2,6 +2,7 @@
 
 import { DEFAULT_AVATAR_SRC } from "@/lib/member-image";
 import { cropImageToSquareFile } from "@/lib/crop-image";
+import { AVATAR_ASPECT_HINT, AVATAR_ASPECT_LABEL } from "@/lib/avatar-aspect";
 import {
   communityAvatarUploadUrl,
   resolveCanmaMediaUrl,
@@ -229,8 +230,8 @@ export function ProfilePictureUpload({
           />
         </div>
         <p className="small text-secondary mb-0 mt-2">
-          Any photo can be cropped to square · JPEG, PNG, WebP, or GIF · max 5
-          MB
+          Forced crop to <strong>{AVATAR_ASPECT_LABEL}</strong> ·{" "}
+          {AVATAR_ASPECT_HINT} · max 5 MB
         </p>
         {displayError ? (
           <div className="invalid-feedback d-block">{displayError}</div>

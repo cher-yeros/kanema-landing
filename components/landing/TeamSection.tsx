@@ -15,6 +15,7 @@ import {
 import { communityMemberPath } from "@/lib/site-url";
 import { selectAuthToken, selectAuthUser } from "@/lib/store/auth-selectors";
 import { useAppSelector } from "@/lib/store/hooks";
+import { formatUsernameHandle } from "@/lib/username";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -22,7 +23,10 @@ type MemberCard = {
   key: string;
   href: string;
   img: string;
+  avatar: string;
+  hasCover: boolean;
   name: string;
+  handle: string;
   role: string;
   standingPoints: number;
   standingTier: string;
@@ -87,11 +91,15 @@ export function TeamSection({ initialMembers }: TeamSectionProps = {}) {
     return ordered.map((m, idx) => {
       const roleLabel = communityRoleLabel(m.role);
       const role = m.city ? `${roleLabel} · ${m.city}` : roleLabel;
+      const username = m.username || m.slug;
       return {
         key: m.id,
-        href: communityMemberPath(m.slug),
-        img: memberImageSrc(m.avatar_url),
+        href: communityMemberPath(username),
+        img: memberImageSrc(m.cover_url || m.avatar_url),
+        avatar: memberImageSrc(m.avatar_url),
+        hasCover: Boolean(m.cover_url?.trim()),
         name: m.full_name,
+        handle: formatUsernameHandle(username),
         role,
         standingPoints: m.reputation_points ?? 0,
         standingTier: m.reputation_tier ?? "new_member",
@@ -218,8 +226,19 @@ export function TeamSection({ initialMembers }: TeamSectionProps = {}) {
                   className="member-card member-card--link"
                   aria-label={`View ${m.name}'s profile`}
                 >
-                  <div className="member-photo">
+                  <div
+                    className={`member-photo${m.hasCover ? " member-photo--cover" : ""}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={m.img} className="img-fluid" alt={m.name} />
+                    {m.hasCover ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={m.avatar}
+                        className="member-photo__avatar"
+                        alt=""
+                      />
+                    ) : null}
                     <div className="social-links">
                       {m.portfolioUrl ? (
                         <span aria-hidden>
@@ -237,6 +256,9 @@ export function TeamSection({ initialMembers }: TeamSectionProps = {}) {
                   </div>
                   <div className="member-details">
                     <h5>{m.name}</h5>
+                    {m.handle ? (
+                      <p className="member-username mb-1">{m.handle}</p>
+                    ) : null}
                     <div
                       className="member-standing"
                       title={`${m.standingPoints} Standing · ${formatReputationTier(m.standingTier)}`}

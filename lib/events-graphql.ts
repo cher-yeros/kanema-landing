@@ -23,6 +23,20 @@ export const MY_EVENT_REGISTRATION_QUERY = gql`
   }
 `;
 
+export const MY_EVENT_REGISTRATIONS_QUERY = gql`
+  query MyEventRegistrations {
+    myEventRegistrations {
+      id
+      event_id
+      payment_status
+      event {
+        id
+        slug
+      }
+    }
+  }
+`;
+
 export const MY_EVENT_TICKET_QUERY = gql`
   query MyEventTicket($event_id: ID!) {
     me {

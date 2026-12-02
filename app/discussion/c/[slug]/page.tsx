@@ -43,15 +43,12 @@ export default async function CommunityPage({ params, searchParams }: Props) {
     >
       <div className="offering-block p-4 mb-4">
         <div className="d-flex flex-wrap align-items-start justify-content-between gap-3">
-          <div className="d-flex align-items-start gap-3 flex-grow-1 min-w-0">
-            <span className="fs-1">{community.icon_url ?? "💬"}</span>
-            <div className="flex-grow-1 min-w-0">
-              <h1 className="h3 mb-1">{community.name}</h1>
-              <p className="text-muted mb-2">{community.description}</p>
-              <span className="small text-muted d-block">
-                {community.member_count.toLocaleString()} members · public feed
-              </span>
-            </div>
+          <div className="flex-grow-1 min-w-0">
+            <h1 className="h3 mb-1">{community.name}</h1>
+            <p className="text-muted mb-2">{community.description}</p>
+            <span className="small text-muted d-block">
+              {community.member_count.toLocaleString()} members · public feed
+            </span>
           </div>
           <div className="d-flex flex-wrap gap-2 align-items-start">
             <JoinForumCommunityButton

@@ -9,7 +9,9 @@ export function siteOrigin(): string {
   const vercel = process.env.VERCEL_URL?.trim();
   if (vercel) return `https://${vercel.replace(/^https?:\/\//, "")}`;
 
-  return "http://localhost:3000";
+  return process.env.NODE_ENV === "production"
+    ? "https://canmaet.net"
+    : "http://localhost:3000";
 }
 
 export function absoluteSiteUrl(path: string): string {
@@ -20,6 +22,12 @@ export function absoluteSiteUrl(path: string): string {
 /** Resolve member/API media paths to absolute URLs for crawlers. */
 export function absoluteMediaUrl(url: string): string {
   const trimmed = url.trim();
+  const uploadMatch = trimmed.match(
+    /(?:https?:\/\/[^/?#]+)?(\/uploads\/(?:events|marketplace-media|marketplace-digital|forum-media|community-avatars|community-covers)\/[^?#]+)/i,
+  );
+  if (uploadMatch?.[1]) {
+    return `${canmaApiBaseUrl()}${uploadMatch[1]}`;
+  }
   if (
     trimmed.startsWith("http://") ||
     trimmed.startsWith("https://") ||
@@ -34,8 +42,9 @@ export function absoluteMediaUrl(url: string): string {
   return absoluteSiteUrl(trimmed);
 }
 
-export function communityMemberPath(slug: string): string {
-  return `/community/${encodeURIComponent(slug)}`;
+/** Public creative profile path: https://canmaet.net/community/{username}. */
+export function communityMemberPath(username: string): string {
+  return `/community/${encodeURIComponent(username)}`;
 }
 
 export function eventPath(slug: string): string {

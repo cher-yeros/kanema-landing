@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import Link from "next/link";
 
 import { PortfolioProjectMedia } from "@/components/community/PortfolioProjectMedia";
 import { communityRoleLabel } from "@/lib/community-member-labels";
+import { communityHeroCoverClass } from "@/lib/community-hero-gradient";
 import {
   COMMUNITY_JOIN_INTERESTS_QUERY,
   communityJoinInterestLabelMap,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/graphql/community-join-interests";
 import { formatReputationTier } from "@/components/forum/forum-utils";
 import { MY_PROFILE_QUERY } from "@/lib/graphql/profile";
+import { resolveCanmaMediaUrl } from "@/lib/graphql-env";
 import { memberImageSrc } from "@/lib/member-image";
 import { portfolioYoutubeEmbed } from "@/lib/portfolio-media";
 import type {
@@ -20,8 +22,10 @@ import type {
   PublicPortfolioProject,
   PublicUserProfile,
 } from "@/lib/public-graphql";
+import { absoluteSiteUrl, communityMemberPath } from "@/lib/site-url";
 import { selectAuthToken, selectAuthUser } from "@/lib/store/auth-selectors";
 import { useAppSelector } from "@/lib/store/hooks";
+import { formatUsernameHandle } from "@/lib/username";
 
 function formatDate(value: string | null | undefined): string | null {
   if (!value?.trim()) return null;
@@ -92,13 +96,38 @@ export function CommunityMemberProfileClient({
     [interestsData],
   );
 
+  const [copyNote, setCopyNote] = useState<string | null>(null);
+
   const avatarSrc = memberImageSrc(member.avatar_url);
+  const coverSrc = resolveCanmaMediaUrl(member.cover_url);
   const roleLabel = communityRoleLabel(member.role);
+  const username = (member.username || member.slug || "").trim();
+  const handle = formatUsernameHandle(username);
+  const profileUrl = username
+    ? absoluteSiteUrl(communityMemberPath(username))
+    : "";
   const memberSince = formatDate(member.member_since);
   const appliedOn = formatDate(member.createdAt);
   const displayCity = member.city?.trim() || forumProfile?.city?.trim() || null;
   const displayBio = forumProfile?.bio?.trim() || null;
   const aboutMessage = member.message?.trim() || null;
+  const coverClass = communityHeroCoverClass(member.role);
+
+  useEffect(() => {
+    if (!copyNote) return;
+    const timer = window.setTimeout(() => setCopyNote(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [copyNote]);
+
+  const copyProfileLink = useCallback(async () => {
+    if (!profileUrl || typeof navigator === "undefined") return;
+    try {
+      await navigator.clipboard?.writeText(profileUrl);
+      setCopyNote("Profile link copied");
+    } catch {
+      setCopyNote("Could not copy link");
+    }
+  }, [profileUrl]);
 
   return (
     <section className="services section community-member-profile">
@@ -108,27 +137,6 @@ export function CommunityMemberProfileClient({
             <i className="bi bi-arrow-left" aria-hidden /> Back to community
           </Link>
         </p>
-        <h1>{member.full_name}</h1>
-        <p>
-          {roleLabel}
-          {displayCity ? ` · ${displayCity}` : ""}
-        </p>
-        <div
-          className="member-standing member-standing--profile mt-3"
-          title={`${member.reputation_points ?? 0} Standing`}
-        >
-          <span className="member-standing__score">
-            {(member.reputation_points ?? 0) >= 1000
-              ? `${((member.reputation_points ?? 0) / 1000).toFixed((member.reputation_points ?? 0) % 1000 === 0 ? 0 : 1)}k`
-              : (member.reputation_points ?? 0)}
-          </span>
-          <span className="member-standing__meta">
-            <span className="member-standing__label">Standing</span>
-            <span className="member-standing__tier">
-              {formatReputationTier(member.reputation_tier ?? "new_member")}
-            </span>
-          </span>
-        </div>
       </div>
 
       <div className="container pb-5">
@@ -136,21 +144,81 @@ export function CommunityMemberProfileClient({
           className="community-member-hero offering-block"
           data-aos="fade-up"
         >
-          <div className="community-member-hero__avatar-wrap">
-            <img
-              src={avatarSrc}
-              alt=""
-              width={120}
-              height={120}
-              className="community-member-hero__avatar"
-            />
+          <div className="community-member-hero__stage">
+            <div className={`community-member-hero__cover ${coverClass}`}>
+              {coverSrc ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={coverSrc} alt="" />
+                  <div
+                    className="community-member-hero__cover-shade"
+                    aria-hidden
+                  />
+                </>
+              ) : null}
+              {member.is_featured ? (
+                <span className="community-member-badge community-member-hero__featured">
+                  <i className="bi bi-stars" aria-hidden /> Featured
+                </span>
+              ) : null}
+            </div>
+            <div className="community-member-hero__avatar-row">
+              <div className="community-member-hero__avatar-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={avatarSrc}
+                  alt=""
+                  width={112}
+                  height={112}
+                  className="community-member-hero__avatar"
+                />
+              </div>
+            </div>
           </div>
-          <div className="community-member-hero__body">
-            {member.is_featured ? (
-              <span className="community-member-badge">
-                <i className="bi bi-stars" aria-hidden /> Featured member
-              </span>
+          <div className="community-member-hero__content">
+            <h1 className="community-member-hero__name">{member.full_name}</h1>
+            {handle ? (
+              <p className="community-member-hero__username">
+                <a href={profileUrl}>{handle}</a>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  onClick={() => {
+                    void copyProfileLink();
+                  }}
+                >
+                  Copy link
+                </button>
+              </p>
             ) : null}
+            {copyNote ? (
+              <p
+                className="community-member-hero__copy-note"
+                aria-live="polite"
+              >
+                {copyNote}
+              </p>
+            ) : null}
+            <p className="community-member-hero__meta">
+              {roleLabel}
+              {displayCity ? ` · ${displayCity}` : ""}
+            </p>
+            <div
+              className="member-standing member-standing--profile mt-3"
+              title={`${member.reputation_points ?? 0} Standing`}
+            >
+              <span className="member-standing__score">
+                {(member.reputation_points ?? 0) >= 1000
+                  ? `${((member.reputation_points ?? 0) / 1000).toFixed((member.reputation_points ?? 0) % 1000 === 0 ? 0 : 1)}k`
+                  : (member.reputation_points ?? 0)}
+              </span>
+              <span className="member-standing__meta">
+                <span className="member-standing__label">Standing</span>
+                <span className="member-standing__tier">
+                  {formatReputationTier(member.reputation_tier ?? "new_member")}
+                </span>
+              </span>
+            </div>
             {displayBio ? (
               <p className="community-member-hero__bio">{displayBio}</p>
             ) : aboutMessage ? (

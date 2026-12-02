@@ -71,6 +71,7 @@ export function sanitizeOpenPath(
     /^\/forum\/c\/[^/]+$/.test(path) ||
     /^\/forum\/t\/[^/]+$/.test(path) ||
     /^\/community\/[^/]+$/.test(path) ||
+    /^\/events\/[^/]+\/ticket$/.test(path) ||
     /^\/events\/[^/]+$/.test(path) ||
     /^\/learn\/[^/]+$/.test(path);
 

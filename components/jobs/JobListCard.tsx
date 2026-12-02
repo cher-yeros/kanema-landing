@@ -7,8 +7,9 @@ import type { PublicProductionJob } from "@/lib/public-graphql";
 import { JobWorkStars } from "@/components/jobs/JobWorkReviewForm";
 import {
   formatApplicantCount,
-  formatJobDetailsLine,
+  formatJobBenefit,
   formatJobSchedule,
+  formatOpenPositions,
   formatPostedLabel,
   getJobTags,
   jobIsFeatured,
@@ -41,11 +42,21 @@ function writeSavedJobIds(ids: Set<string>) {
 export function JobListCard({ job }: Props) {
   const [saved, setSaved] = useState(false);
   const tags = getJobTags(job);
-  const detailsLine = formatJobDetailsLine(job);
+  const benefit = formatJobBenefit(job);
   const schedule = formatJobSchedule(job);
+  const detailsLine = [
+    job.modality,
+    job.role_tag,
+    job.production_kind,
+    schedule,
+    formatOpenPositions(job.open_positions),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const postingType = String(job.posting_type ?? "ROLE").toUpperCase();
   const typeLabel = jobPostingTypeLabel(postingType);
   const typeTone = postingType.toLowerCase().replace(/_/g, "-");
+  const featured = jobIsFeatured(job);
   const iconClass =
     postingType === "QUICK_GIG"
       ? "bi-lightning-charge"
@@ -66,8 +77,14 @@ export function JobListCard({ job }: Props) {
   }, [job.id]);
 
   return (
-    <article className="offering-block job-list-card">
-      <div className="offering-indicator" />
+    <article
+      className={`offering-block job-list-card${featured ? " is-featured" : ""}`}
+    >
+      {featured ? (
+        <span className="job-featured-edge" aria-label="Featured" />
+      ) : (
+        <div className="offering-indicator" />
+      )}
       <div className="offering-icon-wrap">
         <i className={`bi ${iconClass}`} />
       </div>
@@ -79,9 +96,6 @@ export function JobListCard({ job }: Props) {
             >
               {typeLabel}
             </span>
-            {jobIsFeatured(job) ? (
-              <span className="featured-tag">Featured</span>
-            ) : null}
             {jobIsUrgent(job) ? (
               <span className="featured-tag">Urgent hiring</span>
             ) : null}
@@ -151,6 +165,8 @@ export function JobListCard({ job }: Props) {
             </span>
           ) : null}
         </div>
+
+        {benefit ? <p className="job-list-card__benefit">{benefit}</p> : null}
 
         {detailsLine ? (
           <p className="job-list-card__details">{detailsLine}</p>

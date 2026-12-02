@@ -8,7 +8,7 @@ import type { JoinCommunityFormValues } from "@/components/community/join-commun
 
 import { CommunityInterestsField } from "@/components/community/CommunityInterestsField";
 import { EthiopiaPhoneInput } from "@/components/community/EthiopiaPhoneInput";
-import { ProfilePictureUpload } from "@/components/community/ProfilePictureUpload";
+import { ProfileHeroPhotoEditor } from "@/components/community/ProfileHeroPhotoEditor";
 import {
   COMMUNITY_JOIN_ROLE_FROM_GRAPHQL,
   createProfileIdentityEditorSchema,
@@ -45,6 +45,9 @@ type CommunityJoinProfile = {
   portfolio_url: string | null;
   message: string | null;
   avatar_url: string | null;
+  cover_url: string | null;
+  slug?: string | null;
+  username?: string | null;
 };
 
 type ProfileIdentityEditorProps = {
@@ -78,6 +81,8 @@ function buildDefaultValues(
     portfolioUrl: communityJoin?.portfolio_url ?? "",
     message: communityJoin?.message ?? "",
     avatarUrl: communityJoin?.avatar_url ?? "",
+    coverUrl: communityJoin?.cover_url ?? "",
+    username: communityJoin?.username ?? communityJoin?.slug ?? "",
   } satisfies ProfileIdentityEditorValues;
 }
 
@@ -163,6 +168,17 @@ export function ProfileIdentityEditor({
     applySavedIdentity(payload);
   }
 
+  async function persistCoverUrl(url: string | null) {
+    const result = await updateIdentity({
+      variables: {
+        input: { cover_url: url },
+      },
+    });
+    const payload = result.data?.updateMyIdentity;
+    if (!payload) return;
+    applySavedIdentity(payload);
+  }
+
   async function onSubmit(values: ProfileIdentityEditorValues) {
     setSaved(false);
 
@@ -170,6 +186,14 @@ export function ProfileIdentityEditor({
       setError("avatarUrl", {
         type: "manual",
         message: "Please upload a profile picture.",
+      });
+      return;
+    }
+
+    if (communityJoin && !values.username?.trim()) {
+      setError("username", {
+        type: "manual",
+        message: "Please choose a username.",
       });
       return;
     }
@@ -187,6 +211,8 @@ export function ProfileIdentityEditor({
                 portfolio_url: values.portfolioUrl?.trim() || null,
                 message: values.message?.trim() || null,
                 avatar_url: values.avatarUrl?.trim() || null,
+                cover_url: values.coverUrl?.trim() || null,
+                username: values.username.trim(),
               }
             : values.avatarUrl?.trim()
               ? { avatar_url: values.avatarUrl.trim() }
@@ -223,24 +249,75 @@ export function ProfileIdentityEditor({
             <div className="row g-3">
               <div className="col-12">
                 <Controller
-                  name="avatarUrl"
+                  name="coverUrl"
                   control={control}
-                  render={({ field }) => (
-                    <ProfilePictureUpload
-                      value={field.value || null}
-                      onChange={(url) => {
-                        const next = url ?? "";
-                        field.onChange(next);
-                        if (next.trim()) {
-                          void persistAvatarUrl(next.trim());
-                        }
-                      }}
-                      disabled={loading}
-                      error={errors.avatarUrl?.message ?? null}
+                  render={({ field: coverField }) => (
+                    <Controller
+                      name="avatarUrl"
+                      control={control}
+                      render={({ field: avatarField }) => (
+                        <ProfileHeroPhotoEditor
+                          coverUrl={coverField.value || null}
+                          avatarUrl={avatarField.value || null}
+                          onCoverChange={(url) => {
+                            const next = url ?? "";
+                            coverField.onChange(next);
+                            void persistCoverUrl(next.trim() || null);
+                          }}
+                          onAvatarChange={(url) => {
+                            const next = url ?? "";
+                            avatarField.onChange(next);
+                            if (next.trim()) {
+                              void persistAvatarUrl(next.trim());
+                            }
+                          }}
+                          coverDisabled={loading || !hasCommunityProfile}
+                          avatarDisabled={loading}
+                          coverError={errors.coverUrl?.message ?? null}
+                          avatarError={errors.avatarUrl?.message ?? null}
+                          coverHint={
+                            hasCommunityProfile
+                              ? null
+                              : "Join the community first to add a public cover image."
+                          }
+                        />
+                      )}
                     />
                   )}
                 />
               </div>
+
+              {hasCommunityProfile ? (
+                <div className="col-12">
+                  <label
+                    htmlFor="profile-identity-username"
+                    className="form-label"
+                  >
+                    Username
+                  </label>
+                  <div className="input-group">
+                    <span className="input-group-text">@</span>
+                    <input
+                      id="profile-identity-username"
+                      type="text"
+                      autoComplete="username"
+                      spellCheck={false}
+                      className={`form-control${errors.username ? " is-invalid" : ""}`}
+                      placeholder="yourname"
+                      {...register("username")}
+                    />
+                  </div>
+                  <p className="small text-secondary mb-0 mt-1">
+                    Unique public handle · canmaet.net/community/username ·
+                    mention with @username
+                  </p>
+                  {errors.username?.message ? (
+                    <div className="invalid-feedback d-block">
+                      {errors.username.message}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
 
               <div className="col-md-6">
                 <label

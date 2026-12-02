@@ -312,6 +312,44 @@ export function jobIsHomepageSpotlight(job: PublicProductionJob): boolean {
   return jobHasBoost(job, "homepage");
 }
 
+export function jobHasSocialBoost(job: PublicProductionJob): boolean {
+  return jobHasBoost(job, "social");
+}
+
+export const JOB_ALL_BOOST_IDS: JobBoostId[] = [
+  "featured",
+  "urgent",
+  "homepage",
+  "social",
+];
+
+export function jobMissingBoostIds(
+  job: Pick<PublicProductionJob, "boost_ids">,
+): JobBoostId[] {
+  const owned = new Set(jobBoostIds(job as PublicProductionJob));
+  return JOB_ALL_BOOST_IDS.filter((id) => !owned.has(id));
+}
+
+export function jobHasAllBoosts(
+  job: Pick<PublicProductionJob, "boost_ids">,
+): boolean {
+  return jobMissingBoostIds(job).length === 0;
+}
+
+/** Live free/paid postings can buy more boosts until every addon is owned. */
+export function jobCanAddBoosts(
+  job: Pick<
+    PublicProductionJob,
+    "status" | "posting_payment_status" | "boost_ids"
+  >,
+): boolean {
+  const status = String(job.status ?? "").toUpperCase();
+  const pay = String(job.posting_payment_status ?? "").toUpperCase();
+  if (status !== "OPEN") return false;
+  if (pay !== "FREE" && pay !== "CONFIRMED") return false;
+  return !jobHasAllBoosts(job);
+}
+
 function featuredRank(job: PublicProductionJob): number {
   return jobIsFeatured(job) ? 1 : 0;
 }

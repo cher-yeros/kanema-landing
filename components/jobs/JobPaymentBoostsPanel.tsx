@@ -26,6 +26,8 @@ type Props = {
   jobId: string;
   /** Full checkout after approval, or boosts-only on an already-live free post. */
   mode?: "checkout" | "boosts_only";
+  /** Boost IDs already owned — hidden/disabled in boosts_only mode. */
+  existingBoostIds?: string[];
   chapaEnabled: boolean;
   onPaid?: () => void;
 };
@@ -37,6 +39,7 @@ function formatPlanName(planId: string): string {
 export function JobPaymentBoostsPanel({
   jobId,
   mode = "checkout",
+  existingBoostIds = [],
   chapaEnabled,
   onPaid,
 }: Props) {
@@ -44,6 +47,19 @@ export function JobPaymentBoostsPanel({
     useState<JobPostingBillingSource | null>(null);
   const [selectedBoosts, setSelectedBoosts] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const ownedBoostIds = useMemo(
+    () => existingBoostIds.map((id) => id.trim().toLowerCase()).filter(Boolean),
+    [existingBoostIds],
+  );
+
+  const availableBoosts = useMemo(
+    () =>
+      JOBS_BOOST_ADDONS.filter(
+        (addon) => mode !== "boosts_only" || !ownedBoostIds.includes(addon.id),
+      ),
+    [mode, ownedBoostIds],
+  );
 
   const { data: quotaData } = useQuery<{
     jobPostingQuota: {
@@ -222,24 +238,34 @@ export function JobPaymentBoostsPanel({
         </>
       ) : null}
 
-      <h3 className="h6 mb-2">Optional boosts</h3>
+      <h3 className="h6 mb-2">
+        {mode === "boosts_only" ? "Add boosts" : "Optional boosts"}
+      </h3>
       <p className="small text-muted mb-3">
-        Add visibility add-ons to this checkout before publishing.
+        {mode === "boosts_only"
+          ? "Buy visibility add-ons you do not already own for this live posting."
+          : "Add visibility add-ons to this checkout before publishing."}
       </p>
       <div className="d-flex flex-column gap-2 mb-3">
-        {JOBS_BOOST_ADDONS.map((addon) => (
-          <JobsFilterCheckbox
-            key={addon.id}
-            checked={selectedBoosts.includes(addon.id)}
-            onChange={() => toggleBoost(addon.id)}
-          >
-            <strong>{addon.name}</strong>
-            <span className="text-muted">
-              {" "}
-              — {formatJobsPrice(addon.price)}
-            </span>
-          </JobsFilterCheckbox>
-        ))}
+        {availableBoosts.length === 0 ? (
+          <p className="small text-muted mb-0">
+            This posting already has every boost.
+          </p>
+        ) : (
+          availableBoosts.map((addon) => (
+            <JobsFilterCheckbox
+              key={addon.id}
+              checked={selectedBoosts.includes(addon.id)}
+              onChange={() => toggleBoost(addon.id)}
+            >
+              <strong>{addon.name}</strong>
+              <span className="text-muted">
+                {" "}
+                — {formatJobsPrice(addon.price)}
+              </span>
+            </JobsFilterCheckbox>
+          ))
+        )}
       </div>
       <p className="small mb-3">
         Checkout total:{" "}

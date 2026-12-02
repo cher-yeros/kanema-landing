@@ -121,7 +121,7 @@ export function PublicUserProfileClient({ userId }: { userId: string }) {
               <div className="d-flex flex-wrap gap-2 mt-3">
                 {p.badges.map((b) => (
                   <span key={b.slug} className="badge forum-tag-badge">
-                    {b.icon} {b.name}
+                    {b.name}
                   </span>
                 ))}
               </div>

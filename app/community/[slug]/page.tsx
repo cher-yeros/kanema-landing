@@ -23,32 +23,41 @@ import {
   communityMemberPath,
   isUuid,
 } from "@/lib/site-url";
+import { formatUsernameHandle, normalizeUsername } from "@/lib/username";
 
 import "../community-member.css";
 
 export const dynamic = "force-dynamic";
 
 async function resolveCommunityMember(
-  slugOrId: string,
+  usernameOrId: string,
 ): Promise<PublicCommunityMember | null> {
-  if (isUuid(slugOrId)) {
-    return fetchCommunityMember(slugOrId).catch(() => null);
+  if (isUuid(usernameOrId)) {
+    return fetchCommunityMember(usernameOrId).catch(() => null);
   }
-  return fetchCommunityMemberBySlug(slugOrId).catch(() => null);
+  return fetchCommunityMemberBySlug(normalizeUsername(usernameOrId)).catch(
+    () => null,
+  );
 }
 
 function memberDescription(member: PublicCommunityMember): string {
+  const handle = formatUsernameHandle(member.username || member.slug);
   const trimmedMessage = member.message?.trim();
-  if (trimmedMessage) return trimmedMessage;
+  if (trimmedMessage) {
+    return handle ? `${handle} · ${trimmedMessage}` : trimmedMessage;
+  }
 
   const role = communityRoleLabel(member.role);
   const location = member.city?.trim();
-  return location
+  const base = location
     ? `${member.full_name} — ${role} in ${location} on Canma.`
     : `${member.full_name} — ${role} on Canma.`;
+  return handle ? `${handle} · ${base}` : base;
 }
 
 function memberOgImage(member: PublicCommunityMember): string {
+  const cover = member.cover_url?.trim();
+  if (cover) return absoluteMediaUrl(cover);
   return absoluteMediaUrl(memberImageSrc(member.avatar_url));
 }
 
@@ -60,14 +69,17 @@ export async function generateMetadata({
   const { slug } = await params;
   const member = await resolveCommunityMember(slug);
   if (!member) {
-    return { title: "Member not found — Canma" };
+    return { title: "Creative not found — Canma" };
   }
 
-  const canonicalSlug = member.slug;
-  const title = `${member.full_name} — Canma Community`;
+  const canonicalUsername = member.username || member.slug;
+  const handle = formatUsernameHandle(canonicalUsername);
+  const title = handle
+    ? `${member.full_name} (${handle}) — Canma`
+    : `${member.full_name} — Canma`;
   const description = memberDescription(member);
   const ogImage = memberOgImage(member);
-  const profileUrl = absoluteSiteUrl(communityMemberPath(canonicalSlug));
+  const profileUrl = absoluteSiteUrl(communityMemberPath(canonicalUsername));
 
   return {
     title,
@@ -81,7 +93,7 @@ export async function generateMetadata({
       images: [
         {
           url: ogImage,
-          alt: `${member.full_name} profile photo`,
+          alt: `${member.full_name} profile`,
         },
       ],
     },
@@ -103,8 +115,13 @@ export default async function CommunityMemberPage({
   const member = await resolveCommunityMember(slug);
   if (!member) notFound();
 
-  if (isUuid(slug) && member.slug && member.slug !== slug) {
-    redirect(communityMemberPath(member.slug));
+  const canonicalUsername = member.username || member.slug;
+  const requested = normalizeUsername(slug);
+  if (
+    canonicalUsername &&
+    (isUuid(slug) || requested !== normalizeUsername(canonicalUsername))
+  ) {
+    redirect(communityMemberPath(canonicalUsername));
   }
 
   const projects = member.user_id

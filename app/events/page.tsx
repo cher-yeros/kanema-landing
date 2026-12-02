@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { EventPageLinks } from "@/components/events/EventPageLinks";
 import { EventStatusRibbon } from "@/components/events/EventStatusRibbon";
+import { resolveCanmaMediaUrl } from "@/lib/graphql-env";
 import { fetchPublishedEvents } from "@/lib/public-graphql";
 
 function formatEventWhen(start: string, end?: string | null): string {
@@ -68,84 +69,89 @@ export default async function EventsCatalogPage() {
     if (items.length === 0) return null;
     return (
       <div className="row gy-4">
-        {items.map((ev) => (
-          <div className="col-lg-4 col-md-6" key={ev.id}>
-            <article className="offering-block event-card h-100">
-              <div className="offering-indicator" />
-              <div className="event-card__media-wrap">
-                <EventStatusRibbon isPast={ev.is_past} />
-                <Link
-                  href={`/events/${ev.slug}`}
-                  className="event-card__media d-block"
-                  tabIndex={-1}
-                  aria-hidden
-                >
-                  {ev.cover_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={ev.cover_url} alt={ev.title} />
-                  ) : (
-                    <div className="event-card__placeholder">
-                      <i className="bi bi-calendar-event" aria-hidden />
-                    </div>
-                  )}
-                </Link>
-              </div>
-              <div className="offering-body">
-                <div className="offering-header">
-                  <h4>{ev.title}</h4>
-                  {pastSection && ev.has_recap ? (
-                    <span className="featured-tag">Recap</span>
-                  ) : ev.is_featured ? (
-                    <span className="featured-tag">Featured</span>
-                  ) : (
-                    <span className="featured-tag">{formatEventPrice(ev)}</span>
-                  )}
+        {items.map((ev) => {
+          const coverSrc = resolveCanmaMediaUrl(ev.cover_url);
+          return (
+            <div className="col-lg-4 col-md-6" key={ev.id}>
+              <article className="offering-block event-card h-100">
+                <div className="offering-indicator" />
+                <div className="event-card__media-wrap">
+                  <EventStatusRibbon isPast={ev.is_past} />
+                  <Link
+                    href={`/events/${ev.slug}`}
+                    className="event-card__media d-block"
+                    tabIndex={-1}
+                    aria-hidden
+                  >
+                    {coverSrc ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={coverSrc} alt={ev.title} />
+                    ) : (
+                      <div className="event-card__placeholder">
+                        <i className="bi bi-calendar-event" aria-hidden />
+                      </div>
+                    )}
+                  </Link>
                 </div>
-                <p className="small text-muted mb-2">
-                  {[
-                    modalityLabel(ev.modality),
-                    ev.location,
-                    pastSection ? null : formatEventPrice(ev),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                {pastSection && (ev.has_recap || ev.is_past) ? (
-                  <p className="small mb-2">
-                    <i className="bi bi-people me-1" aria-hidden />
-                    {displayAttendance(ev).toLocaleString()} attended
-                    {ev.has_recap && ev.gallery.length > 0
-                      ? ` · ${ev.gallery.length} photo${ev.gallery.length === 1 ? "" : "s"}`
-                      : ""}
+                <div className="offering-body">
+                  <div className="offering-header">
+                    <h4>{ev.title}</h4>
+                    {pastSection && ev.has_recap ? (
+                      <span className="featured-tag">Recap</span>
+                    ) : ev.is_featured ? (
+                      <span className="featured-tag">Featured</span>
+                    ) : (
+                      <span className="featured-tag">
+                        {formatEventPrice(ev)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="small text-muted mb-2">
+                    {[
+                      modalityLabel(ev.modality),
+                      ev.location,
+                      pastSection ? null : formatEventPrice(ev),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
-                ) : null}
-                <p className="small mb-2">
-                  <i className="bi bi-clock me-1" aria-hidden />
-                  {formatEventWhen(ev.start_date, ev.end_date)}
-                </p>
-                <p
-                  className="text-truncate-3-lines"
-                  style={{ minHeight: "4.5rem" }}
-                >
-                  {pastSection && ev.has_recap && ev.recap_summary
-                    ? ev.recap_summary
-                    : ev.short_description ||
-                      ev.description ||
-                      (pastSection
-                        ? "View photos and highlights from this event."
-                        : "Open the event for details.")}
-                </p>
-                <Link
-                  href={`/events/${ev.slug}${pastSection && ev.has_recap ? "#event-recap" : ""}`}
-                  className="explore-btn d-inline-flex"
-                >
-                  {pastSection && ev.has_recap ? "View recap" : "View event"}{" "}
-                  <i className="bi bi-chevron-right" aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
-          </div>
-        ))}
+                  {pastSection && (ev.has_recap || ev.is_past) ? (
+                    <p className="small mb-2">
+                      <i className="bi bi-people me-1" aria-hidden />
+                      {displayAttendance(ev).toLocaleString()} attended
+                      {ev.has_recap && ev.gallery.length > 0
+                        ? ` · ${ev.gallery.length} photo${ev.gallery.length === 1 ? "" : "s"}`
+                        : ""}
+                    </p>
+                  ) : null}
+                  <p className="small mb-2">
+                    <i className="bi bi-clock me-1" aria-hidden />
+                    {formatEventWhen(ev.start_date, ev.end_date)}
+                  </p>
+                  <p
+                    className="text-truncate-3-lines"
+                    style={{ minHeight: "4.5rem" }}
+                  >
+                    {pastSection && ev.has_recap && ev.recap_summary
+                      ? ev.recap_summary
+                      : ev.short_description ||
+                        ev.description ||
+                        (pastSection
+                          ? "View photos and highlights from this event."
+                          : "Open the event for details.")}
+                  </p>
+                  <Link
+                    href={`/events/${ev.slug}${pastSection && ev.has_recap ? "#event-recap" : ""}`}
+                    className="explore-btn d-inline-flex"
+                  >
+                    {pastSection && ev.has_recap ? "View recap" : "View event"}{" "}
+                    <i className="bi bi-chevron-right" aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            </div>
+          );
+        })}
       </div>
     );
   }

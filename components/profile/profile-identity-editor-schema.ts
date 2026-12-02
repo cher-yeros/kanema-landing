@@ -1,6 +1,10 @@
 import * as yup from "yup";
 
 import { isValidEthiopiaLocalPhone } from "@/lib/ethiopia-phone";
+import {
+  normalizeUsername,
+  usernameValidationError,
+} from "@/lib/username";
 
 const ROLE_VALUES = [
   "creative",
@@ -40,6 +44,17 @@ export function createProfileIdentityEditorSchema(interestIds: string[]) {
       ),
     message: yup.string().trim().default(""),
     avatarUrl: yup.string().trim().default(""),
+    coverUrl: yup.string().trim().default(""),
+    username: yup
+      .string()
+      .trim()
+      .default("")
+      .transform((v) => normalizeUsername(String(v ?? "")))
+      .test(
+        "username-format",
+        "Enter a valid username.",
+        (value) => !value || !usernameValidationError(value),
+      ),
   });
 }
 
@@ -52,6 +67,8 @@ export type ProfileIdentityEditorValues = {
   portfolioUrl: string;
   message: string;
   avatarUrl: string;
+  coverUrl: string;
+  username: string;
 };
 
 export const COMMUNITY_JOIN_ROLE_GRAPHQL: Record<string, string> = {

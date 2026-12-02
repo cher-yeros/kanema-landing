@@ -17,6 +17,7 @@ import {
   MY_JOB_APPLICATIONS_QUERY,
   MY_POSTED_JOBS_QUERY,
 } from "@/lib/jobs-graphql";
+import { jobCanAddBoosts } from "@/lib/jobs-board-utils";
 import type { MeQuery } from "@/types/auth-apollo";
 
 type PostedJob = {
@@ -27,6 +28,7 @@ type PostedJob = {
   posting_payment_status: "FREE" | "PENDING" | "CONFIRMED";
   posting_fee_amount: string;
   posting_fee_currency: string;
+  boost_ids?: string[] | null;
 };
 
 type PostedData = {
@@ -250,8 +252,7 @@ function JobsMinePageInner() {
                 const tone = postingTone(j);
                 const underReview = tone === "review";
                 const pendingPayment = tone === "checkout";
-                const liveFree =
-                  j.status === "OPEN" && j.posting_payment_status === "FREE";
+                const canBoost = jobCanAddBoosts(j);
                 const live = tone === "live";
                 const hint = postingStatusHint(j);
 
@@ -280,11 +281,12 @@ function JobsMinePageInner() {
                       ) : null}
                     </div>
 
-                    {pendingPayment || liveFree ? (
+                    {pendingPayment || canBoost ? (
                       <div className="jobs-dash-card__checkout">
                         <JobPaymentBoostsPanel
                           jobId={j.id}
                           mode={pendingPayment ? "checkout" : "boosts_only"}
+                          existingBoostIds={j.boost_ids ?? []}
                           chapaEnabled={chapaEnabled}
                           onPaid={() => void refetch()}
                         />

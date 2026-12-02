@@ -18,6 +18,42 @@ const IMAGE_TYPES = new Set([
   "image/gif",
 ]);
 
+const IMAGE_EXTS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".heic",
+  ".heif",
+]);
+
+function isAllowedImageType(mime: string, filename: string): boolean {
+  const type = (mime || "").trim().toLowerCase();
+  if (IMAGE_TYPES.has(type) || type.startsWith("image/")) return true;
+  // Cropped blobs / mobile pickers often omit a real MIME type.
+  if (type === "application/octet-stream" || type === "") {
+    const ext = filename.includes(".")
+      ? `.${filename.split(".").pop()!.toLowerCase()}`
+      : "";
+    return IMAGE_EXTS.has(ext);
+  }
+  return false;
+}
+
+function normalizeImageMime(mime: string, filename: string): string {
+  const type = (mime || "").trim().toLowerCase();
+  if (IMAGE_TYPES.has(type)) return type;
+  if (type.startsWith("image/")) return type;
+  const ext = filename.includes(".")
+    ? `.${filename.split(".").pop()!.toLowerCase()}`
+    : "";
+  if (ext === ".png") return "image/png";
+  if (ext === ".webp") return "image/webp";
+  if (ext === ".gif") return "image/gif";
+  return "image/jpeg";
+}
+
 async function readUploadResponse(res: Response): Promise<{
   status: number;
   body: { url?: string; error?: string };
@@ -53,7 +89,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No file provided" }, { status: 400 });
   }
 
-  if (!IMAGE_TYPES.has(file.type)) {
+  const filename = file.name?.trim() || "avatar.jpg";
+  if (!isAllowedImageType(file.type, filename)) {
     return NextResponse.json(
       { error: `Unsupported file type: ${file.type || "unknown"}` },
       { status: 400 },
@@ -90,8 +127,8 @@ export async function POST(req: NextRequest) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         data: buffer.toString("base64"),
-        filename: file.name,
-        mimeType: file.type,
+        filename,
+        mimeType: normalizeImageMime(file.type, filename),
       }),
       cache: "no-store",
     });

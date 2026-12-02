@@ -1872,6 +1872,160 @@ section,
   transform: translateX(3px);
 }
 
+.services.jobs-spotlight .jobs-spotlight-card {
+  background: var(--surface-color);
+}
+
+.services.jobs-spotlight .jobs-spotlight-card__tags {
+  margin-bottom: 0.4rem;
+}
+
+.services.jobs-spotlight .jobs-spotlight-card__title {
+  margin-top: 0;
+  margin-bottom: 0.35rem !important;
+  line-height: 1.2;
+}
+
+.services.jobs-spotlight .jobs-spotlight-card__cta {
+  margin-top: 0.75rem;
+}
+
+.services.events-spotlight .events-spotlight-card .offering-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.services.events-spotlight .events-spotlight-card__header {
+  margin-bottom: 0;
+  align-items: flex-start;
+}
+
+.services.events-spotlight .events-spotlight-card__header h3 {
+  margin-bottom: 0;
+  line-height: 1.2;
+}
+
+.services.events-spotlight .events-spotlight-card__meta,
+.services.events-spotlight .events-spotlight-card__when,
+.services.events-spotlight .events-spotlight-card__blurb {
+  margin-bottom: 0 !important;
+  line-height: 1.35;
+}
+
+.services.events-spotlight .events-spotlight-card__blurb {
+  margin-top: 0.15rem;
+}
+
+.services.events-spotlight .events-spotlight-card__cta {
+  margin-top: 0.65rem;
+}
+
+.services.events-spotlight .events-spotlight-card__status {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 3;
+}
+
+.services.events-spotlight .events-spotlight-card__status.is-registered {
+  background: linear-gradient(
+    135deg,
+    var(--accent-color),
+    color-mix(in srgb, var(--accent-color), var(--brand-navy) 35%)
+  );
+}
+
+.services.events-spotlight .event-card__media-wrap {
+  position: relative;
+}
+
+@keyframes job-featured-edge-sweep {
+  0% {
+    background-position: 50% 0%;
+  }
+  100% {
+    background-position: 50% 200%;
+  }
+}
+
+.job-featured-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 0 2px 2px 0;
+  background-image: linear-gradient(
+    180deg,
+    #8a6a10 0%,
+    var(--brand-yellow-deep) 18%,
+    var(--brand-yellow) 36%,
+    #fff3b0 50%,
+    var(--brand-yellow) 64%,
+    var(--brand-yellow-deep) 82%,
+    #8a6a10 100%
+  );
+  background-size: 100% 200%;
+  animation: job-featured-edge-sweep 2.2s linear infinite;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--brand-yellow), transparent 55%);
+  z-index: 2;
+}
+
+.offering-block.is-featured .offering-indicator {
+  display: none;
+}
+
+.services.jobs-spotlight .jobs-spotlight-card .offering-body h3,
+.services.jobs-spotlight .jobs-spotlight-card .offering-body h5 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  line-height: 1.2;
+}
+
+.services.jobs-spotlight .jobs-spotlight-card .offering-body h3 a,
+.services.jobs-spotlight .jobs-spotlight-card .offering-body h5 a {
+  color: var(--heading-color);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.services.jobs-spotlight .jobs-spotlight-card .offering-body h3 a:hover,
+.services.jobs-spotlight .jobs-spotlight-card .offering-body h5 a:hover {
+  color: var(--accent-color);
+}
+
+.services.jobs-spotlight .jobs-spotlight-card__benefit {
+  color: var(--brand-yellow-deep) !important;
+  font-size: 15px !important;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  margin-top: 0 !important;
+  margin-bottom: 0.25rem !important;
+  line-height: 1.3 !important;
+}
+
+.services.jobs-spotlight .jobs-spotlight-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  margin-top: 0;
+  line-height: 1.35;
+}
+
+.services.jobs-spotlight .jobs-spotlight-card__meta i {
+  color: var(--accent-color);
+  margin-right: 0.2rem;
+}
+
+@media (max-width: 768px) {
+  .services.jobs-spotlight .jobs-spotlight-card__meta {
+    justify-content: center;
+  }
+}
+
 .services .action-banner {
   background: linear-gradient(
     135deg,
@@ -2649,11 +2803,35 @@ section,
   aspect-ratio: 1;
 }
 
+.team .member-card .member-photo.member-photo--cover {
+  aspect-ratio: 4 / 5;
+}
+
 .team .member-card .member-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
+}
+
+.team .member-card .member-photo .member-photo__avatar {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  object-fit: cover;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  z-index: 2;
+}
+
+.team .member-card .member-username {
+  margin: 0;
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--accent-color), transparent 10%);
+  font-weight: 600;
 }
 
 .team .member-card .member-photo .social-links {
@@ -5497,6 +5675,16 @@ section,
 /*--------------------------------------------------------------
 # Forum page — branded buttons, contrast fixes for hero and cards
 --------------------------------------------------------------*/
+.forum-markdown a.mention {
+  color: var(--accent-color);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forum-markdown a.mention:hover {
+  text-decoration: underline;
+}
+
 .forum-page .btn.btn-accent,
 .forum-page .btn.btn-ghost,
 .forum-page .btn.btn-outline-secondary,

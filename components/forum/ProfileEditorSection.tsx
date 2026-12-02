@@ -98,7 +98,7 @@ export function ProfileEditorSection({
           <div className="profile-badge-row">
             {profile.badges.map((b) => (
               <span key={b.name} className="badge forum-tag-badge">
-                {b.icon} {b.name}
+                {b.name}
               </span>
             ))}
           </div>

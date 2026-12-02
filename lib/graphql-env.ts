@@ -7,7 +7,7 @@
 
 const DEFAULT_GRAPHQL_HTTP_DEV = "http://localhost:4000/graphql";
 /** Production API host (GraphQL at `/graphql`, subscriptions at `/subscriptions`). */
-const DEFAULT_GRAPHQL_HTTP_PROD = "https://kanema.shevadigitals.com/graphql";
+const DEFAULT_GRAPHQL_HTTP_PROD = "https://apiv1.canmaet.net/graphql";
 
 function defaultGraphqlHttpForNodeEnv(): string {
   return process.env.NODE_ENV === "production"
@@ -48,10 +48,19 @@ export function canmaApiBaseUrl(): string {
   return graphqlHttpUrl().replace(/\/graphql\/?$/i, "");
 }
 
-/** Resolve marketplace/forum media paths against the Canma API host. */
+/** Resolve marketplace/forum/event media paths against the Canma API host. */
 export function resolveCanmaMediaUrl(url: string | null | undefined): string {
   if (!url?.trim()) return "";
   let value = url.trim();
+
+  // Known API upload mounts — even if admin/web saved an absolute origin URL.
+  const uploadMatch = value.match(
+    /(?:https?:\/\/[^/?#]+)?(\/uploads\/(?:events|marketplace-media|marketplace-digital|forum-media|community-avatars|community-covers)\/[^?#]+)/i,
+  );
+  if (uploadMatch?.[1]) {
+    return `${canmaApiBaseUrl()}${uploadMatch[1]}`;
+  }
+
   value = value.replace(
     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i,
     canmaApiBaseUrl(),
@@ -69,6 +78,16 @@ export function communityAvatarUploadUrl(): string {
 /** Community join profile photo upload (JSON base64 proxy). */
 export function communityAvatarBase64UploadUrl(): string {
   return `${canmaApiBaseUrl()}/api/community-avatar/base64`;
+}
+
+/** Community member cover / banner upload (multipart). */
+export function communityCoverUploadUrl(): string {
+  return `${canmaApiBaseUrl()}/api/community-cover`;
+}
+
+/** Community member cover upload (JSON base64 proxy). */
+export function communityCoverBase64UploadUrl(): string {
+  return `${canmaApiBaseUrl()}/api/community-cover/base64`;
 }
 
 export function forumMediaUploadUrl(): string {

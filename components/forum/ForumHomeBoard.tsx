@@ -82,9 +82,6 @@ export function ForumHomeBoard({
                   })}
                   className={`btn btn-sm ${selected ? "btn-accent" : "btn-ghost"}`}
                 >
-                  {c.icon_url ? (
-                    <span className="me-1">{c.icon_url}</span>
-                  ) : null}
                   {c.name}
                 </Link>
               );
@@ -145,19 +142,14 @@ export function ForumHomeBoard({
                   href={`/discussion/c/${c.slug}`}
                   className="offering-block p-3 text-decoration-none d-block h-100 forum-community-card"
                 >
-                  <div className="d-flex align-items-start gap-3">
-                    <span className="fs-2" aria-hidden>
-                      {c.icon_url ?? "💬"}
+                  <div>
+                    <h3 className="h6 mb-1">{c.name}</h3>
+                    <p className="small text-muted mb-2 line-clamp-2">
+                      {c.description ?? "Browse the feed — join for alerts"}
+                    </p>
+                    <span className="small text-muted">
+                      {c.member_count.toLocaleString()} members · public
                     </span>
-                    <div>
-                      <h3 className="h6 mb-1">{c.name}</h3>
-                      <p className="small text-muted mb-2 line-clamp-2">
-                        {c.description ?? "Browse the feed — join for alerts"}
-                      </p>
-                      <span className="small text-muted">
-                        {c.member_count.toLocaleString()} members · public
-                      </span>
-                    </div>
                   </div>
                 </Link>
               </div>

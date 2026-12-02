@@ -119,11 +119,13 @@ export async function fetchTeamMembers(): Promise<PublicTeamMember[]> {
 export type PublicCommunityMember = {
   id: string;
   slug: string;
+  username: string;
   user_id: string | null;
   full_name: string;
   role: string;
   city: string | null;
   avatar_url: string | null;
+  cover_url: string | null;
   message: string | null;
   portfolio_url: string | null;
   interests: string[];
@@ -154,11 +156,13 @@ export type PublicPortfolioProject = {
 const COMMUNITY_MEMBER_FIELDS = `
   id
   slug
+  username
   user_id
   full_name
   role
   city
   avatar_url
+  cover_url
   message
   portfolio_url
   interests

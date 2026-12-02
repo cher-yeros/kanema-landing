@@ -89,7 +89,7 @@ export function ThreadCard({ thread }: { thread: ThreadCardData }) {
               href={`/discussion/c/${thread.community.slug}`}
               className="text-decoration-none text-muted"
             >
-              {thread.community.icon_url} {thread.community.name}
+              {thread.community.name}
             </Link>
             <span>·</span>
             <span>{thread.author.full_name}</span>

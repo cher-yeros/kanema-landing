@@ -3,21 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApolloClient, useQuery } from "@apollo/client/react";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { communityMemberPath } from "@/lib/site-url";
+import { absoluteSiteUrl, communityMemberPath } from "@/lib/site-url";
 import { ProfileEditorSection } from "@/components/forum/ProfileEditorSection";
 import { ChangePasswordForm } from "@/components/profile/ChangePasswordForm";
 import { ProfileIdentityEditor } from "@/components/profile/ProfileIdentityEditor";
 import { ProfileVerifySmsSection } from "@/components/profile/ProfileVerifySmsSection";
 import { communityRoleLabel } from "@/lib/community-member-labels";
+import { communityHeroCoverClass } from "@/lib/community-hero-gradient";
 import {
   COMMUNITY_JOIN_INTERESTS_QUERY,
   communityJoinInterestLabelMap,
   type CommunityJoinInterestsQuery,
 } from "@/lib/graphql/community-join-interests";
+import { resolveCanmaMediaUrl } from "@/lib/graphql-env";
 import { MY_PROFILE_QUERY } from "@/lib/graphql/profile";
 import { memberImageSrc } from "@/lib/member-image";
+import { formatUsernameHandle } from "@/lib/username";
 import {
   selectAuthToken,
   selectIsAuthenticated,
@@ -29,6 +32,7 @@ import type { GqlUser } from "@/types/auth-apollo";
 type CommunityJoinProfile = {
   id: string;
   slug: string;
+  username: string;
   status: "PENDING" | "APPROVED" | "REJECTED";
   full_name: string;
   email: string;
@@ -39,6 +43,7 @@ type CommunityJoinProfile = {
   portfolio_url: string | null;
   message: string | null;
   avatar_url: string | null;
+  cover_url: string | null;
   is_featured: boolean;
   createdAt: string;
   updatedAt: string;
@@ -137,6 +142,14 @@ export default function ProfilePage() {
   const me = data?.me;
   const communityJoin = data?.myCommunityJoin;
   const profileUnavailable = Boolean(token) && !loading && !me;
+  const [copyNote, setCopyNote] = useState<string | null>(null);
+  const communityMemberSlug =
+    communityJoin?.status === "APPROVED"
+      ? communityJoin.username || communityJoin.slug
+      : null;
+  const publicProfileUrl = communityMemberSlug
+    ? absoluteSiteUrl(communityMemberPath(communityMemberSlug))
+    : "";
 
   // Only unauthenticated visitors go to join. Never bounce authenticated users
   // there when `me` is missing — join immediately sends them back to /profile
@@ -154,6 +167,22 @@ export default function ProfilePage() {
     if (!profileUnavailable || error) return;
     void logoutCanmaSession({ dispatch, apolloClient });
   }, [apolloClient, dispatch, error, profileUnavailable]);
+
+  useEffect(() => {
+    if (!copyNote) return;
+    const timer = window.setTimeout(() => setCopyNote(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [copyNote]);
+
+  const copyPublicProfileLink = useCallback(async () => {
+    if (!publicProfileUrl || typeof navigator === "undefined") return;
+    try {
+      await navigator.clipboard?.writeText(publicProfileUrl);
+      setCopyNote("Profile link copied");
+    } catch {
+      setCopyNote("Could not copy link");
+    }
+  }, [publicProfileUrl]);
 
   if (!isAuthenticated || (Boolean(token) && loading && !me)) {
     return (
@@ -200,13 +229,16 @@ export default function ProfilePage() {
   }
 
   const avatarSrc = memberImageSrc(communityJoin?.avatar_url);
+  const coverSrc = resolveCanmaMediaUrl(communityJoin?.cover_url);
   const displayRole = communityJoin
     ? communityRoleLabel(communityJoin.role)
     : me.role === "admin"
       ? "Administrator"
       : "Canma member";
-  const communityMemberSlug =
-    communityJoin?.status === "APPROVED" ? communityJoin.slug : null;
+  const usernameHandle = formatUsernameHandle(
+    communityJoin?.username || communityJoin?.slug,
+  );
+  const coverClass = communityHeroCoverClass(communityJoin?.role);
 
   return (
     <section className="profile-section">
@@ -221,52 +253,64 @@ export default function ProfilePage() {
 
       <div className="container pb-5">
         <div className="profile-hero" data-aos="fade-up" data-aos-delay="50">
-          <div className="profile-hero__accent" aria-hidden />
-          <div className="profile-hero__inner">
-            <div className="profile-hero__identity">
+          <div className="profile-hero__stage">
+            <div className={`profile-hero__cover ${coverClass}`}>
+              {coverSrc ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={coverSrc} alt="" />
+                  <div className="profile-hero__cover-shade" aria-hidden />
+                </>
+              ) : null}
+            </div>
+            <div className="profile-hero__avatar-row">
               <div className="profile-hero__avatar-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={avatarSrc}
                   alt=""
-                  width={128}
-                  height={128}
+                  width={112}
+                  height={112}
                   className="profile-hero__avatar"
                 />
               </div>
-              <div className="profile-hero__intro">
-                <h2 className="profile-hero__name">{me.full_name}</h2>
-                <p className="profile-hero__role">{displayRole}</p>
-                <div className="profile-hero__badges">
-                  {me.is_verified ? (
-                    <span className="profile-badge profile-badge--success">
-                      <i className="bi bi-patch-check" aria-hidden />
-                      Verified
-                    </span>
-                  ) : (
-                    <span className="profile-badge profile-badge--pending">
-                      <i className="bi bi-shield-exclamation" aria-hidden />
-                      Not verified — use SMS below
-                    </span>
-                  )}
-                  {communityJoin ? (
-                    <span
-                      className={communityStatusClass(communityJoin.status)}
-                    >
-                      {communityStatusLabel(communityJoin.status)}
-                    </span>
-                  ) : null}
-                  {me.role === "admin" ? (
-                    <span className="profile-badge profile-badge--accent">
-                      Admin
-                    </span>
-                  ) : null}
-                  {communityJoin?.is_featured ? (
-                    <span className="profile-badge profile-badge--featured">
-                      <i className="bi bi-stars" aria-hidden />
-                      Featured
-                    </span>
-                  ) : null}
-                </div>
+            </div>
+          </div>
+          <div className="profile-hero__inner">
+            <div className="profile-hero__intro">
+              <h2 className="profile-hero__name">{me.full_name}</h2>
+              {usernameHandle ? (
+                <p className="profile-hero__username">{usernameHandle}</p>
+              ) : null}
+              <p className="profile-hero__role">{displayRole}</p>
+              <div className="profile-hero__badges">
+                {me.is_verified ? (
+                  <span className="profile-badge profile-badge--success">
+                    <i className="bi bi-patch-check" aria-hidden />
+                    Verified
+                  </span>
+                ) : (
+                  <span className="profile-badge profile-badge--pending">
+                    <i className="bi bi-shield-exclamation" aria-hidden />
+                    Not verified — use SMS below
+                  </span>
+                )}
+                {communityJoin ? (
+                  <span className={communityStatusClass(communityJoin.status)}>
+                    {communityStatusLabel(communityJoin.status)}
+                  </span>
+                ) : null}
+                {me.role === "admin" ? (
+                  <span className="profile-badge profile-badge--accent">
+                    Admin
+                  </span>
+                ) : null}
+                {communityJoin?.is_featured ? (
+                  <span className="profile-badge profile-badge--featured">
+                    <i className="bi bi-stars" aria-hidden />
+                    Featured
+                  </span>
+                ) : null}
               </div>
             </div>
 
@@ -279,6 +323,20 @@ export default function ProfilePage() {
                   <i className="bi bi-box-arrow-up-right" aria-hidden />
                   View public profile
                 </Link>
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => {
+                    void copyPublicProfileLink();
+                  }}
+                >
+                  Copy link
+                </button>
+                {copyNote ? (
+                  <span className="profile-hero__copy-note" aria-live="polite">
+                    {copyNote}
+                  </span>
+                ) : null}
               </div>
             ) : null}
           </div>

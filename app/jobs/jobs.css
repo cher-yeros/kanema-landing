@@ -350,6 +350,39 @@
 
 .jobs-board__list .job-list-card {
   height: auto;
+  position: relative;
+}
+
+.job-list-card__benefit {
+  color: var(--brand-yellow-deep);
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin: 0 0 0.45rem;
+  line-height: 1.35;
+}
+
+.jobs-board__list .job-list-card .job-featured-edge,
+.jobs-page .job-featured-edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 0 2px 2px 0;
+  background-image: linear-gradient(
+    180deg,
+    #8a6a10 0%,
+    var(--brand-yellow-deep) 18%,
+    var(--brand-yellow) 36%,
+    #fff3b0 50%,
+    var(--brand-yellow) 64%,
+    var(--brand-yellow-deep) 82%,
+    #8a6a10 100%
+  );
+  background-size: 100% 200%;
+  animation: job-featured-edge-sweep 2.2s linear infinite;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--brand-yellow), transparent 55%);
+  z-index: 2;
 }
 
 .jobs-board__list .job-list-card .offering-body h4 {

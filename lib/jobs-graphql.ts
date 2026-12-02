@@ -25,6 +25,7 @@ export const PRODUCTION_JOB_FIELDS = gql`
     posting_payment_status
     chapa_tx_ref
     boost_ids
+    social_promoted_at
     poster {
       id
       full_name

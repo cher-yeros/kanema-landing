@@ -10,6 +10,7 @@ export const MY_PROFILE_QUERY = gql`
     myCommunityJoin {
       id
       slug
+      username
       status
       full_name
       email
@@ -20,6 +21,7 @@ export const MY_PROFILE_QUERY = gql`
       portfolio_url
       message
       avatar_url
+      cover_url
       is_featured
       createdAt
       updatedAt
@@ -37,6 +39,7 @@ export const UPDATE_MY_IDENTITY = gql`
       communityJoin {
         id
         slug
+        username
         status
         full_name
         email
@@ -47,6 +50,7 @@ export const UPDATE_MY_IDENTITY = gql`
         portfolio_url
         message
         avatar_url
+        cover_url
         is_featured
         createdAt
         updatedAt

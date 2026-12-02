@@ -5,6 +5,7 @@ import { useQuery } from "@apollo/client/react";
 import type { ReactNode } from "react";
 
 import { MY_EVENT_TICKET_QUERY } from "@/lib/events-graphql";
+import { resolveCanmaMediaUrl } from "@/lib/graphql-env";
 import type { PublicEvent } from "@/lib/public-graphql";
 
 function formatEventWhen(start: string, end?: string | null): string {
@@ -44,6 +45,14 @@ function formatTicketPrice(
 
 function ticketRef(registration: { ticket_code?: string | null }): string {
   return registration.ticket_code ?? "—";
+}
+
+function eventTicketQrPayload(ticketCode: string): string {
+  return `CANMA-EVENT:${ticketCode.trim().toUpperCase()}`;
+}
+
+function qrImageUrl(payload: string): string {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(payload)}`;
 }
 
 function hasValidTicket(
@@ -164,7 +173,8 @@ export function EventTicketClient({ event }: { event: PublicEvent }) {
   }
 
   const ref = ticketRef(registration);
-  const hasCover = Boolean(ticketEvent.cover_url);
+  const coverSrc = resolveCanmaMediaUrl(ticketEvent.cover_url);
+  const hasCover = Boolean(coverSrc);
 
   return (
     <section className="services section event-ticket-page">
@@ -193,11 +203,7 @@ export function EventTicketClient({ event }: { event: PublicEvent }) {
               >
                 {hasCover ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={ticketEvent.cover_url!}
-                    alt=""
-                    className="event-ticket__cover"
-                  />
+                  <img src={coverSrc} alt="" className="event-ticket__cover" />
                 ) : null}
                 <div className="event-ticket__hero-top">
                   <div>
@@ -252,6 +258,21 @@ export function EventTicketClient({ event }: { event: PublicEvent }) {
                   <div className="event-ticket__note">
                     <p className="event-ticket__label mb-1">Your note</p>
                     <p className="mb-0">{registration.note}</p>
+                  </div>
+                ) : null}
+
+                {ref !== "—" ? (
+                  <div className="event-ticket__qr">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={qrImageUrl(eventTicketQrPayload(ref))}
+                      alt={`QR code for ticket ${ref}`}
+                      width={240}
+                      height={240}
+                    />
+                    <p className="event-ticket__qr-caption mb-0">
+                      Show this QR at the door for check-in
+                    </p>
                   </div>
                 ) : null}
               </div>
