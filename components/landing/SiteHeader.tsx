@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BRAND_ALT, BRAND_LOGO_RECTANGLE } from "@/lib/brand-assets";
-import { ELECTIONS_ENABLED } from "@/lib/election-config";
 import { HeaderUserMenu } from "@/components/landing/HeaderUserMenu";
 import { ThemeToggle } from "@/components/landing/ThemeToggle";
 import {
@@ -19,7 +18,6 @@ import {
 type NavKey =
   | "home"
   | "about"
-  | "election"
   | "community"
   | "discussion"
   | "marketplace"
@@ -49,8 +47,14 @@ export function SiteHeader() {
   }, []);
 
   const activeNav = useMemo((): NavKey | null => {
-    if (pathname.startsWith("/election")) return "election";
     if (pathname.startsWith("/community")) return "community";
+    if (
+      pathname.startsWith("/login") ||
+      pathname.startsWith("/register") ||
+      pathname.startsWith("/verify")
+    ) {
+      return null;
+    }
     if (pathname.startsWith("/discussion")) return "discussion";
     if (pathname.startsWith("/marketplace")) return "marketplace";
     if (pathname.startsWith("/jobs")) return "jobs";
@@ -148,18 +152,6 @@ export function SiteHeader() {
                 About
               </Link>
             </li>
-            {ELECTIONS_ENABLED ? (
-              <li>
-                <Link
-                  href="/election"
-                  className={navClass("election")}
-                  aria-current={activeNav === "election" ? "page" : undefined}
-                  onClick={closeMobileForPage}
-                >
-                  Election
-                </Link>
-              </li>
-            ) : null}
             <li>
               <Link
                 href="/discussion"
@@ -172,7 +164,7 @@ export function SiteHeader() {
             </li>
             <li>
               <Link
-                href="/marketplace/products"
+                href="/marketplace"
                 className={navClass("marketplace")}
                 aria-current={activeNav === "marketplace" ? "page" : undefined}
                 onClick={closeMobileForPage}

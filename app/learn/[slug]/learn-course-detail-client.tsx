@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useMemo, useState } from "react";
 
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 import {
   ENROLL_ELEARN_COURSE_MUTATION,
   INITIATE_ELEARN_PAYMENT_MUTATION,
@@ -26,7 +26,7 @@ import type {
 import { apolloErrorMessage } from "@/lib/apollo-error";
 
 function loginHref(next: string) {
-  return `/election/login?next=${encodeURIComponent(next)}`;
+  return `/login?next=${encodeURIComponent(next)}`;
 }
 
 function StarRow({

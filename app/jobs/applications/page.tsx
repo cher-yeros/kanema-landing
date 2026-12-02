@@ -9,8 +9,8 @@ import {
   JobWorkReviewForm,
   JobWorkStars,
 } from "@/components/jobs/JobWorkReviewForm";
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 import {
   applicationDisplayLabel,
   applicationDisplayTone,

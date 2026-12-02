@@ -5,8 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useEffect, useMemo, useState } from "react";
 
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 import {
   JobWorkReviewForm,
   JobWorkStars,

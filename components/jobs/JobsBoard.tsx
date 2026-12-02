@@ -16,7 +16,6 @@ import {
   countJobsForFilterOption,
   JOB_EMPLOYMENT_CATEGORIES,
   JOB_POSTING_TYPES,
-  JOB_WORK_TYPES,
 } from "@/lib/jobs-filter-config";
 
 import { JobListCard } from "./JobListCard";
@@ -81,7 +80,7 @@ export function JobsBoard({ jobs }: Props) {
   const filteredJobs = useMemo(() => {
     const filtered = filterJobs(jobs, filters, {
       categories: JOB_EMPLOYMENT_CATEGORIES,
-      workTypes: JOB_WORK_TYPES,
+      workTypes: [],
     });
     return sortJobs(filtered, sort);
   }, [filters, jobs, sort]);
@@ -89,7 +88,6 @@ export function JobsBoard({ jobs }: Props) {
   const activeFilterCount =
     filters.postingTypes.length +
     filters.categories.length +
-    filters.workTypes.length +
     filters.locations.length +
     filters.proposalRanges.length +
     (filters.search.trim() ? 1 : 0);
@@ -138,7 +136,7 @@ export function JobsBoard({ jobs }: Props) {
             </ul>
           </FilterSection>
 
-          <FilterSection title="Category">
+          <FilterSection title="Job type">
             <ul className="jobs-filter-list">
               {JOB_EMPLOYMENT_CATEGORIES.map((category) => {
                 const count = countJobsForFilterOption(
@@ -161,37 +159,6 @@ export function JobsBoard({ jobs }: Props) {
                       }
                     >
                       {category.label}
-                      <span className="jobs-filter-count">({count})</span>
-                    </JobsFilterCheckbox>
-                  </li>
-                );
-              })}
-            </ul>
-          </FilterSection>
-
-          <FilterSection title="Work type">
-            <ul className="jobs-filter-list">
-              {JOB_WORK_TYPES.map((workType) => {
-                const count = countJobsForFilterOption(
-                  jobs,
-                  workType,
-                  "role_tag",
-                );
-                return (
-                  <li key={workType.id}>
-                    <JobsFilterCheckbox
-                      checked={filters.workTypes.includes(workType.id)}
-                      onChange={() =>
-                        setFilters((current) => ({
-                          ...current,
-                          workTypes: toggleValue(
-                            current.workTypes,
-                            workType.id,
-                          ),
-                        }))
-                      }
-                    >
-                      {workType.label}
                       <span className="jobs-filter-count">({count})</span>
                     </JobsFilterCheckbox>
                   </li>

@@ -5947,6 +5947,12 @@ section,
   color: var(--default-color);
 }
 
+.forum-page .forum-feed-link.is-active {
+  border-color: color-mix(in srgb, var(--accent-color), transparent 35%);
+  background: color-mix(in srgb, var(--accent-color), transparent 90%);
+  font-weight: 700;
+}
+
 .forum-page .forum-thread-title {
   color: var(--heading-color);
 }

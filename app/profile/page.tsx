@@ -24,7 +24,7 @@ import {
 } from "@/lib/store/auth-selectors";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { logoutCanmaSession } from "@/lib/store/imperative-auth";
-import type { GqlUser } from "@/types/election-apollo";
+import type { GqlUser } from "@/types/auth-apollo";
 
 type CommunityJoinProfile = {
   id: string;

@@ -12,6 +12,9 @@ export const FORUM_COMMUNITY_FIELDS = gql`
     member_count
     is_active
     display_order
+    kind
+    viewer_is_member
+    viewer_can_post
   }
 `;
 
@@ -276,7 +279,14 @@ export const JOIN_COMMUNITY_MUTATION = gql`
     joinForumCommunity(community_id: $community_id) {
       id
       member_count
+      viewer_is_member
     }
+  }
+`;
+
+export const LEAVE_COMMUNITY_MUTATION = gql`
+  mutation LeaveForumCommunity($community_id: ID!) {
+    leaveForumCommunity(community_id: $community_id)
   }
 `;
 

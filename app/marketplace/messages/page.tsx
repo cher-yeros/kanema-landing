@@ -6,8 +6,8 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useEffect, useState } from "react";
 
 import { MarketplacePageShell } from "@/components/marketplace/MarketplacePageShell";
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 import {
   CONFIRM_MARKETPLACE_INQUIRY_MUTATION,
   MY_MARKETPLACE_INQUIRIES_QUERY,
@@ -54,7 +54,7 @@ export default function MessagesPage() {
   useEffect(() => {
     if (!meLoading && !me) {
       router.replace(
-        `/election/login?next=${encodeURIComponent("/marketplace/messages")}`,
+        `/login?next=${encodeURIComponent("/marketplace/messages")}`,
       );
     }
   }, [me, meLoading, router]);

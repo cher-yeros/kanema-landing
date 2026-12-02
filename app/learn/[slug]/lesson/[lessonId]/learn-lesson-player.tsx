@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useMemo, useState } from "react";
 
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 import {
   MARK_ELEARN_LESSON_COMPLETE_MUTATION,
   PUBLISHED_CURRICULUM_QUERY,
@@ -165,7 +165,7 @@ export function LearnLessonPlayer({
                 {!me ? (
                   <span>
                     <Link
-                      href={`/election/login?next=${encodeURIComponent(`/learn/${slug}/lesson/${lessonId}`)}`}
+                      href={`/login?next=${encodeURIComponent(`/learn/${slug}/lesson/${lessonId}`)}`}
                     >
                       Sign in
                     </Link>{" "}

@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 
-import { USER_FIELDS } from "@/lib/election-graphql";
+import { USER_FIELDS } from "@/lib/auth-graphql";
 
 export const MY_PROFILE_QUERY = gql`
   query MyProfile {

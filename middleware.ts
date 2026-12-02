@@ -1,21 +1,20 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { ELECTIONS_ENABLED } from "@/lib/election-config";
-
+/** Redirect legacy election auth URLs; send remaining election routes home. */
 export function middleware(request: NextRequest) {
-  if (ELECTIONS_ENABLED) {
-    return NextResponse.next();
+  const { pathname, search } = request.nextUrl;
+
+  if (pathname === "/login" || pathname.startsWith("/login/")) {
+    return NextResponse.redirect(new URL(`/login${search}`, request.url));
   }
-
-  const { pathname } = request.nextUrl;
-
-  if (
-    pathname === "/election" ||
-    pathname.startsWith("/election/results") ||
-    pathname.startsWith("/election/candidates") ||
-    pathname.startsWith("/election/verify")
-  ) {
+  if (pathname === "/register" || pathname.startsWith("/register/")) {
+    return NextResponse.redirect(new URL(`/register${search}`, request.url));
+  }
+  if (pathname === "/verify" || pathname.startsWith("/verify/")) {
+    return NextResponse.redirect(new URL(`/verify${search}`, request.url));
+  }
+  if (pathname === "/election" || pathname.startsWith("/election/")) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
@@ -23,10 +22,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/election",
-    "/election/results/:path*",
-    "/election/candidates/:path*",
-    "/election/verify/:path*",
-  ],
+  matcher: ["/election", "/election/:path*"],
 };

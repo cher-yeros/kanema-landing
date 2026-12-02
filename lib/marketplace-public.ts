@@ -43,6 +43,7 @@ const LISTING_FIELDS = `
   status
   availability
   is_featured
+  boost_ids
   view_count
   budget_min
   budget_max
@@ -98,6 +99,7 @@ export type PublicMarketplaceListing = {
   status: string;
   availability: string;
   is_featured: boolean;
+  boost_ids?: string[];
   view_count: number;
   budget_min: string | null;
   budget_max: string | null;
@@ -191,7 +193,7 @@ export async function fetchMarketplaceListings(options?: {
     marketplaceListings: PublicMarketplaceListing[];
   }>(
     `
-      query MarketplaceListings($filter: MarketplaceFilter, $sort: MarketplaceListingSort, $limit: Int, $skip: Int) {
+      query MarketplaceListings($filter: MarketplaceListingsFilter, $sort: MarketplaceListingSort, $limit: Int, $skip: Int) {
         marketplaceListings(filter: $filter, sort: $sort, limit: $limit, skip: $skip) {
           ${LISTING_FIELDS}
         }

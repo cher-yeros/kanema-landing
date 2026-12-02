@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMutation, useQuery } from "@apollo/client/react";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import { useEffect, useState } from "react";
 
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 import { marketplaceMediaUploadUrl } from "@/lib/graphql-env";
 import { type MarketplaceListingType } from "@/lib/marketplace-config";
+import { MarketplaceSellerTermsModal } from "@/components/marketplace/MarketplaceSellerTermsModal";
 import {
   CREATE_MARKETPLACE_LISTING_MUTATION,
+  MARKETPLACE_SELLER_TERMS_QUERY,
   PUBLISH_MARKETPLACE_LISTING_MUTATION,
 } from "@/lib/marketplace-graphql";
 
@@ -43,17 +45,20 @@ export function MarketplaceListingForm() {
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [pendingSubmitForReview, setPendingSubmitForReview] = useState(false);
 
   const [createListing, { loading }] = useMutation(
     CREATE_MARKETPLACE_LISTING_MUTATION,
   );
   const [publishListing] = useMutation(PUBLISH_MARKETPLACE_LISTING_MUTATION);
+  const [loadSellerTerms] = useLazyQuery<{
+    marketplaceSellerTerms: { accepted: boolean };
+  }>(MARKETPLACE_SELLER_TERMS_QUERY);
 
   useEffect(() => {
     if (!meLoading && !me) {
-      router.replace(
-        `/election/login?next=${encodeURIComponent("/marketplace/new")}`,
-      );
+      router.replace(`/login?next=${encodeURIComponent("/marketplace/new")}`);
     }
   }, [me, meLoading, router]);
 
@@ -80,9 +85,13 @@ export function MarketplaceListingForm() {
     }
   }
 
-  async function onSubmit(publish: boolean) {
+  async function createAndMaybeSubmit(submitForReview: boolean) {
     setError(null);
     try {
+      if (listingType === "DIGITAL" && !digitalUrl.trim()) {
+        throw new Error("Add a digital delivery URL before submitting.");
+      }
+
       const input: Record<string, unknown> = {
         listing_type: listingType,
         title: title.trim(),
@@ -122,17 +131,41 @@ export function MarketplaceListingForm() {
       }
 
       const res = await createListing({ variables: { input } });
-      const id = (
+      const created = (
         res.data as { createMarketplaceListing: { id: string; slug: string } }
       )?.createMarketplaceListing;
-      if (!id) throw new Error("Create failed");
+      if (!created) throw new Error("Create failed");
 
-      if (publish) {
-        await publishListing({ variables: { id: id.id } });
+      if (submitForReview) {
+        await publishListing({ variables: { id: created.id } });
+        router.push("/marketplace/mine");
+        return;
       }
-      router.push(`/marketplace/l/${id.slug}`);
+      router.push(`/marketplace/l/${created.slug}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create listing");
+    }
+  }
+
+  async function onSubmit(submitForReview: boolean) {
+    if (!submitForReview) {
+      await createAndMaybeSubmit(false);
+      return;
+    }
+
+    try {
+      const res = await loadSellerTerms({
+        variables: { listing_type: listingType },
+      });
+      const accepted = res.data?.marketplaceSellerTerms?.accepted === true;
+      if (!accepted) {
+        setPendingSubmitForReview(true);
+        setTermsOpen(true);
+        return;
+      }
+      await createAndMaybeSubmit(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to check terms");
     }
   }
 
@@ -359,7 +392,7 @@ export function MarketplaceListingForm() {
               type="button"
               className="btn btn-ghost"
               disabled={loading || !title.trim()}
-              onClick={() => onSubmit(false)}
+              onClick={() => void onSubmit(false)}
             >
               Save draft
             </button>
@@ -367,16 +400,36 @@ export function MarketplaceListingForm() {
               type="button"
               className="btn btn-accent"
               disabled={loading || !title.trim()}
-              onClick={() => onSubmit(true)}
+              onClick={() => void onSubmit(true)}
             >
-              {loading ? "Saving…" : "Publish listing"}
+              {loading ? "Submitting…" : "Submit for review"}
             </button>
             <Link href="/marketplace/mine" className="btn btn-ghost">
               My listings
             </Link>
           </div>
+          <p className="form-text mt-2 mb-0">
+            After approval, product listings pay to publish; digital listings
+            accept Canma commission terms to go live.
+          </p>
         </form>
       </div>
+
+      <MarketplaceSellerTermsModal
+        open={termsOpen}
+        listingType={listingType}
+        onClose={() => {
+          setTermsOpen(false);
+          setPendingSubmitForReview(false);
+        }}
+        onAccepted={() => {
+          setTermsOpen(false);
+          if (pendingSubmitForReview) {
+            setPendingSubmitForReview(false);
+            void createAndMaybeSubmit(true);
+          }
+        }}
+      />
     </>
   );
 }

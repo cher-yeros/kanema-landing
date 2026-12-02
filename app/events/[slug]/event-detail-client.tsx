@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 
-import { ME_QUERY } from "@/lib/election-graphql";
+import { ME_QUERY } from "@/lib/auth-graphql";
 import {
   INITIATE_EVENT_PAYMENT_MUTATION,
   MY_EVENT_REGISTRATION_QUERY,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/events-graphql";
 import { MY_COMMUNITY_JOIN_QUERY } from "@/lib/graphql/community-join";
 import type { PublicEvent } from "@/lib/public-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import type { MeQuery } from "@/types/auth-apollo";
 import {
   EventPastSidebar,
   EventRecapSection,

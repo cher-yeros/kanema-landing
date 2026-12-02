@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useQuery } from "@apollo/client/react";
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 import { selectAuthToken, selectAuthUser } from "@/lib/store/auth-selectors";
 import { useAppSelector } from "@/lib/store/hooks";
 

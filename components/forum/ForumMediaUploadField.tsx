@@ -1,7 +1,11 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { forumMediaUploadUrl } from "@/lib/graphql-env";
+import {
+  guessForumMediaKindFromFile,
+  normalizeForumMediaKind,
+} from "@/lib/forum-board";
+import { forumMediaUploadUrl, resolveCanmaMediaUrl } from "@/lib/graphql-env";
 import { useForumToast } from "@/components/forum/ForumToast";
 
 export type ForumMediaAttachment = {
@@ -76,11 +80,17 @@ export function ForumMediaUploadField({
           kind?: string;
           error?: string;
         };
-        if (!res.ok || !json.url || !json.kind) {
+        if (!res.ok || !json.url) {
           throw new Error(json.error ?? `Could not upload ${file.name}`);
         }
+        const kindHint = guessForumMediaKindFromFile(file);
+        const serverKind = (json.kind ?? "").toLowerCase();
+        const kind = normalizeForumMediaKind(
+          !serverKind || serverKind === "document" ? kindHint : serverKind,
+          json.url,
+        );
         uploaded.push({
-          kind: json.kind,
+          kind,
           url: json.url,
           name: file.name,
           meta_json: JSON.stringify({
@@ -125,13 +135,13 @@ export function ForumMediaUploadField({
               {item.kind === "image" ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={item.url}
+                  src={resolveCanmaMediaUrl(item.url)}
                   alt=""
                   className="forum-media-attachment__thumb"
                 />
               ) : item.kind === "video" ? (
                 <video
-                  src={item.url}
+                  src={resolveCanmaMediaUrl(item.url)}
                   className="forum-media-attachment__thumb"
                   muted
                   playsInline
@@ -196,29 +206,31 @@ export function ForumMediaGallery({
   return (
     <div className="forum-media-gallery d-flex flex-wrap gap-3 mt-3">
       {media.map((item) => {
+        const kind = normalizeForumMediaKind(item.kind, item.url);
+        const url = resolveCanmaMediaUrl(item.url);
         const label = fileLabel({
-          kind: item.kind,
-          url: item.url,
+          kind,
+          url,
           meta_json: item.meta_json ?? undefined,
         });
-        if (item.kind === "image") {
+        if (kind === "image") {
           return (
             <a
               key={item.id}
-              href={item.url}
+              href={url}
               target="_blank"
               rel="noopener noreferrer"
               className="forum-media-gallery__image"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.url} alt={label} />
+              <img src={url} alt={label} />
             </a>
           );
         }
-        if (item.kind === "video") {
+        if (kind === "video") {
           return (
             <div key={item.id} className="forum-media-gallery__video">
-              <video src={item.url} controls playsInline preload="metadata" />
+              <video src={url} controls playsInline preload="metadata" />
               <span className="small text-muted d-block mt-1">{label}</span>
             </div>
           );
@@ -226,7 +238,7 @@ export function ForumMediaGallery({
         return (
           <a
             key={item.id}
-            href={item.url}
+            href={url}
             target="_blank"
             rel="noopener noreferrer"
             className="forum-media-gallery__doc offering-block p-2 px-3 text-decoration-none small"

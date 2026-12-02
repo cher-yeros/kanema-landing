@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useQuery } from "@apollo/client/react";
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 
 export function JobsMemberStrip() {
   const { data, loading } = useQuery<MeQuery>(ME_QUERY);

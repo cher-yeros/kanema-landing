@@ -298,6 +298,8 @@ export type PublicProductionJob = {
   posting_payment_status?: string | null;
   posting_fee_amount?: string | null;
   posting_fee_currency?: string | null;
+  boost_ids?: string[] | null;
+  social_promoted_at?: string | null;
   poster: {
     id: string;
     full_name: string;
@@ -332,6 +334,8 @@ export async function fetchProductionJobs(): Promise<PublicProductionJob[]> {
           budget_max
           budget_currency
           status
+          boost_ids
+          social_promoted_at
           poster {
             id
             full_name
@@ -378,6 +382,8 @@ export async function fetchProductionJob(
           posting_payment_status
           posting_fee_amount
           posting_fee_currency
+          boost_ids
+          social_promoted_at
           poster {
             id
             full_name

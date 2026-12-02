@@ -9,10 +9,10 @@ import {
   formatEthiopiaPhoneForApi,
   isValidEthiopiaLocalPhone,
 } from "@/lib/ethiopia-phone";
-import { REGISTER_MUTATION } from "@/lib/election-graphql";
-import type { RegisterMutation } from "@/types/election-apollo";
+import { REGISTER_MUTATION } from "@/lib/auth-graphql";
+import type { RegisterMutation } from "@/types/auth-apollo";
 
-export default function ElectionRegisterPage() {
+export default function RegisterPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -61,7 +61,7 @@ export default function ElectionRegisterPage() {
         <h1>Create your member account</h1>
         <p>
           Your phone number is your unique identity. We’ll send an SMS code to
-          verify it before you can vote and use member features.
+          verify it before you use member features.
         </p>
       </div>
 
@@ -74,16 +74,16 @@ export default function ElectionRegisterPage() {
                 <ol className="ps-3 mb-0 small">
                   <li className="mb-2">Register with phone and password.</li>
                   <li className="mb-2">Confirm the SMS code we send.</li>
-                  <li>Sign in and return to the ballot when voting is open.</li>
+                  <li>Sign in and explore jobs, marketplace, and community.</li>
                 </ol>
                 <div className="d-flex flex-wrap gap-2 mt-4">
-                  <Link href="/election/login" className="btn btn-accent">
+                  <Link href="/login" className="btn btn-accent">
                     <i className="bi bi-box-arrow-in-right me-2" />
                     Already a member? Sign in
                   </Link>
-                  <Link href="/election" className="btn btn-ghost">
+                  <Link href="/" className="btn btn-ghost">
                     <i className="bi bi-arrow-left-circle me-2" />
-                    Back to election
+                    Back home
                   </Link>
                 </div>
               </div>
@@ -113,12 +113,9 @@ export default function ElectionRegisterPage() {
               {step === "done" ? (
                 <div className="alert alert-success" role="status">
                   <strong>Verified.</strong> Sign in with your phone and
-                  password to vote when the window is open.
+                  password to continue.
                   <div className="mt-3">
-                    <Link
-                      href="/election/login"
-                      className="btn btn-accent btn-sm"
-                    >
+                    <Link href="/login" className="btn btn-accent btn-sm">
                       Go to sign in
                     </Link>
                   </div>
@@ -138,14 +135,11 @@ export default function ElectionRegisterPage() {
                 >
                   <div className="row g-3">
                     <div className="col-12">
-                      <label
-                        htmlFor="election-register-phone"
-                        className="form-label"
-                      >
+                      <label htmlFor="register-phone" className="form-label">
                         Mobile phone
                       </label>
                       <EthiopiaPhoneInput
-                        id="election-register-phone"
+                        id="register-phone"
                         value={phone}
                         onChange={setPhone}
                       />

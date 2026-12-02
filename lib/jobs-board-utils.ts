@@ -67,35 +67,75 @@ function formatBudgetAmount(raw: string | null | undefined): string | null {
   });
 }
 
+const BENEFIT_CADENCE_LABEL: Record<string, string> = {
+  "one-time": "One-time",
+  "one time": "One-time",
+  onetime: "One-time",
+  daily: "Daily",
+  "day rate": "Daily",
+  weekly: "Weekly",
+  monthly: "Monthly",
+  hourly: "Hourly",
+  fixed: "Fixed",
+  "fixed price": "Fixed",
+  negotiable: "Negotiable",
+};
+
+function benefitSuffix(typeLower: string): string {
+  switch (typeLower) {
+    case "hourly":
+      return "/hr";
+    case "daily":
+    case "day rate":
+      return "/day";
+    case "weekly":
+      return "/week";
+    case "monthly":
+      return "/month";
+    default:
+      return "";
+  }
+}
+
+/** Optional employer benefit: cadence + amount (stored in budget_* fields). */
 export function formatJobBudget(job: PublicProductionJob): string | null {
   const currency = job.budget_currency?.trim() || "ETB";
-  const type = job.budget_type?.trim();
+  const type = job.budget_type?.trim() || "";
+  const typeLower = type.toLowerCase();
   const min = formatBudgetAmount(job.budget_min);
   const max = formatBudgetAmount(job.budget_max);
+  const cadence = BENEFIT_CADENCE_LABEL[typeLower] ?? (type || null);
 
-  if (type?.toLowerCase() === "negotiable") {
-    return "Negotiable";
-  }
+  if (typeLower === "negotiable") return "Negotiable";
 
-  if (type?.toLowerCase() === "hourly") {
-    if (min) return `Hourly · ${currency} ${min}/hr`;
-    return "Hourly · Rate negotiable";
-  }
+  const suffix = benefitSuffix(typeLower);
 
   if (min && max && min !== max) {
-    return `Fixed price · Est. budget: ${currency} ${min} – ${max}`;
+    const label = cadence ? `${cadence} · ` : "";
+    return `${label}${currency} ${min} – ${max}${suffix}`;
   }
-
   if (min) {
-    return `Fixed price · Est. budget: ${currency} ${min}`;
+    const label = cadence ? `${cadence} · ` : "";
+    return `${label}${currency} ${min}${suffix}`;
   }
-
   if (max) {
-    return `Fixed price · Est. budget: ${currency} ${max}`;
+    const label = cadence ? `${cadence} · ` : "";
+    return `${label}${currency} ${max}${suffix}`;
   }
-
-  return null;
+  return cadence;
 }
+
+export const formatJobBenefit = formatJobBudget;
+
+export const JOB_BENEFIT_ONE_TIME = "One-time";
+export const JOB_BENEFIT_DAILY = "Daily";
+export const JOB_BENEFIT_WEEKLY = "Weekly";
+export const JOB_BENEFIT_MONTHLY = "Monthly";
+export const JOB_BENEFIT_REGULAR_PERIODS = [
+  JOB_BENEFIT_DAILY,
+  JOB_BENEFIT_WEEKLY,
+  JOB_BENEFIT_MONTHLY,
+] as const;
 
 export function formatOpenPositions(
   count: number | null | undefined,
@@ -230,6 +270,52 @@ export function filterJobs(
   });
 }
 
+export type JobBoostId = "featured" | "urgent" | "homepage" | "social";
+
+export function jobBoostIds(job: PublicProductionJob): JobBoostId[] {
+  const raw = job.boost_ids;
+  if (!Array.isArray(raw)) return [];
+  const out: JobBoostId[] = [];
+  for (const item of raw) {
+    const id = String(item ?? "")
+      .trim()
+      .toLowerCase();
+    if (
+      (id === "featured" ||
+        id === "urgent" ||
+        id === "homepage" ||
+        id === "social") &&
+      !out.includes(id)
+    ) {
+      out.push(id);
+    }
+  }
+  return out;
+}
+
+export function jobHasBoost(
+  job: PublicProductionJob,
+  boost: JobBoostId,
+): boolean {
+  return jobBoostIds(job).includes(boost);
+}
+
+export function jobIsFeatured(job: PublicProductionJob): boolean {
+  return jobHasBoost(job, "featured");
+}
+
+export function jobIsUrgent(job: PublicProductionJob): boolean {
+  return jobHasBoost(job, "urgent");
+}
+
+export function jobIsHomepageSpotlight(job: PublicProductionJob): boolean {
+  return jobHasBoost(job, "homepage");
+}
+
+function featuredRank(job: PublicProductionJob): number {
+  return jobIsFeatured(job) ? 1 : 0;
+}
+
 export function sortJobs(
   jobs: PublicProductionJob[],
   sort: JobsSort,
@@ -238,17 +324,25 @@ export function sortJobs(
 
   switch (sort) {
     case "newest":
-      return sorted.sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
+      return sorted.sort((a, b) => {
+        const featuredDiff = featuredRank(b) - featuredRank(a);
+        if (featuredDiff !== 0) return featuredDiff;
+        return (
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      });
     case "oldest":
-      return sorted.sort(
-        (a, b) =>
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-      );
+      return sorted.sort((a, b) => {
+        const featuredDiff = featuredRank(b) - featuredRank(a);
+        if (featuredDiff !== 0) return featuredDiff;
+        return (
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
+      });
     case "fewest_applicants":
       return sorted.sort((a, b) => {
+        const featuredDiff = featuredRank(b) - featuredRank(a);
+        if (featuredDiff !== 0) return featuredDiff;
         const diff = a.application_count - b.application_count;
         if (diff !== 0) return diff;
         return (
@@ -258,6 +352,8 @@ export function sortJobs(
     case "best":
     default:
       return sorted.sort((a, b) => {
+        const featuredDiff = featuredRank(b) - featuredRank(a);
+        if (featuredDiff !== 0) return featuredDiff;
         const scoreA =
           new Date(a.createdAt).getTime() - a.application_count * 86_400_000;
         const scoreB =

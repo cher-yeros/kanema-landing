@@ -1,14 +1,17 @@
 # Canma Landing — System Documentation
 
+> **Note (election removal):** The presidential election / ballot module has been removed.
+> Member auth now lives at `/login`, `/register`, and `/verify`. Legacy `/election/*` URLs redirect via middleware. Forum upvote/downvote is unrelated and remains.
+
 ## Purpose
 
 `canma-landing` is a **Next.js (App Router)** web app that combines:
 
 - **Marketing landing site**: Canma brand + sections (Hero, About, Services, Team, Contact).
-- **Election module**: member login/register/OTP verification, ballot, candidate profiles, and live results.
-- **Jobs page**: a production job center page (currently sample/static roles).
+- **Member auth**: login / register / SMS OTP verification (shared by jobs, marketplace, events, community).
+- **Jobs, marketplace, learn, events, discussion**: product surfaces on the same hub.
 
-This document is meant to be the **single source of truth** for how the app is structured and how it integrates with the backend.
+This document is meant to be the **single source of truth** for how the app is structured and how it integrates with the backend. Older election-specific sections below may be outdated.
 
 ---
 
@@ -91,7 +94,7 @@ Recommended testimonial fields:
 Current implementation notes:
 
 - Member login returns a token that the client stores (see “Auth token”).
-- OTP verification exists as a separate flow (`/election/verify`) and is required for voting eligibility.
+- OTP verification exists as a separate flow (`/verify`) and is required for voting eligibility.
 
 ### Team / Leadership
 
@@ -127,9 +130,9 @@ All election routes share `app/election/layout.tsx`:
 Routes:
 
 - **`/election`**: ballot page (candidates list + voting window logic + cast vote)
-- **`/election/login`**: member login
-- **`/election/register`**: member registration (phone required, email optional)
-- **`/election/verify`**: request OTP + verify OTP (phone or email)
+- **`/login`**: member login
+- **`/register`**: member registration (phone required, email optional)
+- **`/verify`**: request OTP + verify OTP (phone or email)
 - **`/election/results`**: live results (query + subscription)
 - **`/election/candidates/[id]`**: candidate profile (manifesto/experience/portfolio)
 

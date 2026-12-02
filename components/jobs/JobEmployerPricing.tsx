@@ -5,7 +5,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 
 import { PAYMENT_SETTINGS_QUERY } from "@/lib/events-graphql";
-import { ME_QUERY } from "@/lib/election-graphql";
+import { ME_QUERY } from "@/lib/auth-graphql";
 import {
   INITIATE_EMPLOYER_JOB_PAYMENT_MUTATION,
   redirectToChapaCheckout,
@@ -39,7 +39,7 @@ export function JobEmployerPricing({
   const chapaEnabled = paymentData?.paymentSettings.chapaEnabled === true;
   const { data: meData } = useQuery<{ me: { id: string } | null }>(ME_QUERY);
   const isLoggedIn = Boolean(meData?.me);
-  const loginHref = `/election/login?next=${encodeURIComponent("/jobs/pricing")}`;
+  const loginHref = `/login?next=${encodeURIComponent("/jobs/pricing")}`;
 
   const [initiatePayment] = useMutation(INITIATE_EMPLOYER_JOB_PAYMENT_MUTATION);
 

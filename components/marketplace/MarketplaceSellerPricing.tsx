@@ -5,7 +5,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 
 import { PAYMENT_SETTINGS_QUERY } from "@/lib/events-graphql";
-import { ME_QUERY } from "@/lib/election-graphql";
+import { ME_QUERY } from "@/lib/auth-graphql";
 import { INITIATE_MARKETPLACE_PAYMENT_MUTATION } from "@/lib/marketplace-graphql";
 import {
   MARKETPLACE_ANNUAL_BILLING_DISCOUNT_PERCENT,
@@ -51,7 +51,7 @@ export function MarketplaceSellerPricing({
   const chapaEnabled = paymentData?.paymentSettings.chapaEnabled === true;
   const { data: meData } = useQuery<{ me: { id: string } | null }>(ME_QUERY);
   const isLoggedIn = Boolean(meData?.me);
-  const loginHref = `/election/login?next=${encodeURIComponent("/marketplace/pricing")}`;
+  const loginHref = `/login?next=${encodeURIComponent("/marketplace/pricing")}`;
 
   const [initiatePayment] = useMutation(INITIATE_MARKETPLACE_PAYMENT_MUTATION);
 

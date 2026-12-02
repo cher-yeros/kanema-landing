@@ -9,17 +9,17 @@ import {
   formatEthiopiaPhoneForApi,
   isValidEthiopiaLocalPhone,
 } from "@/lib/ethiopia-phone";
-import { LOGIN_MUTATION } from "@/lib/election-graphql";
-import type { LoginMutation } from "@/types/election-apollo";
+import { LOGIN_MUTATION } from "@/lib/auth-graphql";
+import type { LoginMutation } from "@/types/auth-apollo";
 import { useAppDispatch } from "@/lib/store/hooks";
 import { setAuthSession } from "@/lib/store/auth-slice";
 
 function safeRedirectPath(raw: string | null): string {
-  if (!raw?.startsWith("/") || raw.startsWith("//")) return "/election";
+  if (!raw?.startsWith("/") || raw.startsWith("//")) return "/";
   return raw;
 }
 
-function ElectionLoginInner() {
+function LoginInner() {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -33,8 +33,8 @@ function ElectionLoginInner() {
 
   const registerHref =
     nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
-      ? `/election/register?next=${encodeURIComponent(nextParam)}`
-      : "/election/register";
+      ? `/register?next=${encodeURIComponent(nextParam)}`
+      : "/register";
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,11 +79,11 @@ function ElectionLoginInner() {
             create an account
           </Link>
           , then complete{" "}
-          <Link href="/election/verify" className="link-body-emphasis">
+          <Link href="/verify" className="link-body-emphasis">
             SMS verification
           </Link>
-          . The same account works for votes, production job applications, and
-          postings.
+          . The same account works for jobs, marketplace, events, and community
+          features.
         </p>
       </div>
 
@@ -95,7 +95,7 @@ function ElectionLoginInner() {
                 <h3>Trust, then participate</h3>
                 <p>
                   Whether you are joining as a creative, hiring talent, or
-                  taking part in community decisions, we route access carefully.
+                  posting in the community, we route access carefully.
                 </p>
                 <div
                   className="panel-stats"
@@ -103,12 +103,6 @@ function ElectionLoginInner() {
                   data-aos-delay="200"
                 >
                   <div className="row g-3">
-                    <div className="col-4">
-                      <div className="single-stat">
-                        <strong>1</strong>
-                        <span>Vote / election</span>
-                      </div>
-                    </div>
                     <div className="col-4">
                       <div className="single-stat">
                         <strong>SMS</strong>
@@ -121,12 +115,18 @@ function ElectionLoginInner() {
                         <span>Jobs</span>
                       </div>
                     </div>
+                    <div className="col-4">
+                      <div className="single-stat">
+                        <strong>Hub</strong>
+                        <span>Community</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div className="d-flex flex-wrap gap-2 mt-4">
-                  <Link href="/election" className="btn btn-accent">
+                  <Link href="/" className="btn btn-accent">
                     <i className="bi bi-arrow-left-circle me-2" />
-                    Back to ballot
+                    Back home
                   </Link>
                   <Link href="/jobs" className="btn btn-ghost">
                     Job center
@@ -150,14 +150,11 @@ function ElectionLoginInner() {
               >
                 <div className="row g-3">
                   <div className="col-12">
-                    <label
-                      htmlFor="election-login-phone"
-                      className="form-label"
-                    >
+                    <label htmlFor="login-phone" className="form-label">
                       Phone number
                     </label>
                     <EthiopiaPhoneInput
-                      id="election-login-phone"
+                      id="login-phone"
                       value={phone}
                       onChange={setPhone}
                     />
@@ -188,7 +185,7 @@ function ElectionLoginInner() {
                   <span>{loading ? "Signing in…" : "Sign in"}</span>
                 </button>
                 <p className="small text-muted mt-3 mb-0">
-                  <Link href="/community/forgot-password?next=/election">
+                  <Link href="/community/forgot-password?next=/">
                     Forgot password?
                   </Link>
                   {" · "}
@@ -204,7 +201,7 @@ function ElectionLoginInner() {
   );
 }
 
-export default function ElectionLoginPage() {
+export default function LoginPage() {
   return (
     <Suspense
       fallback={
@@ -213,7 +210,7 @@ export default function ElectionLoginPage() {
         </section>
       }
     >
-      <ElectionLoginInner />
+      <LoginInner />
     </Suspense>
   );
 }

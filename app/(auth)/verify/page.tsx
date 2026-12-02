@@ -6,11 +6,11 @@ import { useApolloClient, useMutation } from "@apollo/client/react";
 import {
   REQUEST_VERIFICATION_OTP_MUTATION,
   VERIFY_OTP_MUTATION,
-} from "@/lib/election-graphql";
+} from "@/lib/auth-graphql";
 import type {
   RequestVerificationOtpMutation,
   VerifyOtpMutation,
-} from "@/types/election-apollo";
+} from "@/types/auth-apollo";
 import {
   formatEthiopiaPhoneForApi,
   isValidEthiopiaLocalPhone,
@@ -19,7 +19,7 @@ import { EthiopiaPhoneInput } from "@/components/community/EthiopiaPhoneInput";
 import { getStoredToken } from "@/lib/store/imperative-auth";
 import { useAppSelector } from "@/lib/store/hooks";
 
-export default function ElectionVerifyPage() {
+export default function VerifyPage() {
   const sessionToken = useAppSelector((s) => s.auth.token);
   const client = useApolloClient();
   const [phone, setPhone] = useState("");
@@ -122,16 +122,16 @@ export default function ElectionVerifyPage() {
               <div className="panel-content">
                 <h3>Why this step?</h3>
                 <p className="small mb-0">
-                  Voting is limited to verified members. After you confirm,
-                  refresh the election page if you are already signed in so your
+                  Some member features require a verified phone number. After
+                  you confirm, refresh if you are already signed in so your
                   status updates.
                 </p>
                 <div className="d-flex flex-wrap gap-2 mt-4">
-                  <Link href="/election" className="btn btn-accent">
-                    <i className="bi bi-check2-square me-2" />
-                    Back to ballot
+                  <Link href="/" className="btn btn-accent">
+                    <i className="bi bi-house me-2" />
+                    Back home
                   </Link>
-                  <Link href="/election/login" className="btn btn-ghost">
+                  <Link href="/login" className="btn btn-ghost">
                     Sign in
                   </Link>
                 </div>
@@ -146,25 +146,20 @@ export default function ElectionVerifyPage() {
                 <h3>SMS verification code</h3>
                 <p>
                   Not registered yet?{" "}
-                  <Link href="/election/register">Create an account</Link>{" "}
-                  first.
+                  <Link href="/register">Create an account</Link> first.
                 </p>
               </div>
 
               {verified ? (
                 <div className="alert alert-success" role="status">
-                  <strong>Verified.</strong> You can vote when the election is
-                  open and your account meets the other checks on the ballot
-                  page.
+                  <strong>Verified.</strong> You can use member features that
+                  require a verified account.
                   <div className="mt-3 d-flex flex-wrap gap-2">
-                    <Link href="/election" className="btn btn-accent btn-sm">
-                      Open election
+                    <Link href="/" className="btn btn-accent btn-sm">
+                      Go home
                     </Link>
                     {!sessionToken ? (
-                      <Link
-                        href="/election/login"
-                        className="btn btn-ghost btn-sm"
-                      >
+                      <Link href="/login" className="btn btn-ghost btn-sm">
                         Sign in to continue
                       </Link>
                     ) : null}

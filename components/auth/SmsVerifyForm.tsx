@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   REQUEST_VERIFICATION_OTP_MUTATION,
   VERIFY_OTP_MUTATION,
-} from "@/lib/election-graphql";
+} from "@/lib/auth-graphql";
 import type {
   RequestVerificationOtpMutation,
   VerifyOtpMutation,
-} from "@/types/election-apollo";
+} from "@/types/auth-apollo";
 import { MY_PROFILE_QUERY } from "@/lib/graphql/profile";
 
 type SmsVerifyFormProps = {

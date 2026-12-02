@@ -111,7 +111,7 @@ export async function fetchTrendingFeed(sort = "trending", limit = 10) {
   const data = await fetchGraphQL<{ trendingFeed: ForumThreadPublic[] }>(
     `query($sort: ForumFeedSort, $limit: Int) {
       trendingFeed(sort: $sort, limit: $limit) {
-        id title score reply_count createdAt
+        id title body_md score reply_count view_count is_featured createdAt
         author { id full_name }
         community { slug name icon_url }
         tags { slug name }

@@ -5,15 +5,13 @@ import {
   SiteHeader,
 } from "@/components/landing";
 import { ScrollTop } from "@/components/landing/ScrollTop";
-import "./election.css";
 
 export const metadata: Metadata = {
-  title: "Canma Presidential Election 2026 — Canma",
-  description:
-    "Official Canma member ballot: one verified vote per election, transparent live results, built on the same trusted community hub.",
+  title: "Member account — Canma",
+  description: "Sign in, register, or verify your Canma member account.",
 };
 
-export default function ElectionLayout({
+export default function AuthLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -22,7 +20,7 @@ export default function ElectionLayout({
     <>
       <LandingProvidersClient />
       <SiteHeader />
-      <main className="main election-page">{children}</main>
+      <main className="main">{children}</main>
       <SiteFooter />
       <ScrollTop />
     </>

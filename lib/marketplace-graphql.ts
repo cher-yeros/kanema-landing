@@ -12,6 +12,8 @@ export const MY_MARKETPLACE_LISTINGS_QUERY = gql`
       currency
       published_at
       cover_url
+      is_featured
+      boost_ids
     }
   }
 `;
@@ -332,5 +334,185 @@ export const MY_DIGITAL_PURCHASE_BY_TX_REF_QUERY = gql`
         title
       }
     }
+  }
+`;
+
+export const MY_DIGITAL_PURCHASES_QUERY = gql`
+  query MyDigitalPurchases {
+    myDigitalPurchases {
+      id
+      listing_id
+      payment_status
+      amount
+      currency
+      createdAt
+      digital_delivery_url
+      listing {
+        id
+        slug
+        title
+        cover_url
+        listing_type
+        price
+        currency
+        status
+      }
+    }
+  }
+`;
+
+export const MARKETPLACE_SELLER_TERMS_QUERY = gql`
+  query MarketplaceSellerTerms($listing_type: MarketplaceListingType!) {
+    marketplaceSellerTerms(listing_type: $listing_type) {
+      listing_type
+      version
+      title
+      body
+      accepted
+    }
+  }
+`;
+
+export const ACCEPT_MARKETPLACE_SELLER_TERMS_MUTATION = gql`
+  mutation AcceptMarketplaceSellerTerms(
+    $listing_type: MarketplaceListingType!
+  ) {
+    acceptMarketplaceSellerTerms(listing_type: $listing_type) {
+      product_accepted
+      digital_accepted
+      product_version
+      digital_version
+    }
+  }
+`;
+
+export const ACCEPT_DIGITAL_LISTING_TERMS_MUTATION = gql`
+  mutation AcceptDigitalListingTerms($id: ID!) {
+    acceptDigitalListingTerms(id: $id) {
+      id
+      slug
+      status
+    }
+  }
+`;
+
+export const MARKETPLACE_DIGITAL_COMMISSION_PERCENT_QUERY = gql`
+  query MarketplaceDigitalCommissionPercent {
+    marketplaceDigitalCommissionPercent
+  }
+`;
+
+export const MARKETPLACE_PRICING_PACKAGES_QUERY = gql`
+  query MarketplacePricingPackages(
+    $product_type: MarketplacePaymentProductType
+  ) {
+    marketplacePricingPackages(product_type: $product_type) {
+      product_id
+      name
+      description
+      amount
+      currency
+      billing_period
+    }
+  }
+`;
+
+export const MY_SELLER_WALLET_QUERY = gql`
+  query MySellerWallet {
+    mySellerWallet {
+      id
+      currency
+      balance
+      pending_balance
+      lifetime_earnings
+      total_withdrawn
+      transactions {
+        id
+        amount
+        type
+        reference
+        description
+        status
+        created_at
+      }
+    }
+  }
+`;
+
+export const MY_SELLER_SAVED_PAYOUT_METHODS_QUERY = gql`
+  query MySellerSavedPayoutMethods {
+    mySellerSavedPayoutMethods {
+      id
+      method
+      account_name
+      account_number_masked
+      account_number
+      bank_code
+      bank_name
+      use_count
+      last_used_at
+    }
+  }
+`;
+
+export const MY_SELLER_DIGITAL_SALES_QUERY = gql`
+  query MySellerDigitalSales {
+    mySellerDigitalSales {
+      id
+      listing_id
+      listing_title
+      listing_slug
+      amount
+      commission_amount
+      seller_amount
+      commission_percent
+      currency
+      payment_status
+      created_at
+    }
+  }
+`;
+
+export const CHAPA_BANKS_QUERY = gql`
+  query ChapaBanks {
+    chapaBanks {
+      id
+      name
+      code
+      account_length
+      is_mobile_money
+    }
+  }
+`;
+
+export const REQUEST_SELLER_WITHDRAWAL_MUTATION = gql`
+  mutation RequestSellerWithdrawal($input: RequestSellerWithdrawalInput!) {
+    requestSellerWithdrawal(input: $input) {
+      id
+      amount
+      status
+      account_name
+      account_number_masked
+      bank_name
+      created_at
+    }
+  }
+`;
+
+export const SAVE_SELLER_PAYOUT_METHOD_MUTATION = gql`
+  mutation SaveSellerPayoutMethod($input: SaveSellerPayoutMethodInput!) {
+    saveSellerPayoutMethod(input: $input) {
+      id
+      account_name
+      account_number_masked
+      bank_code
+      bank_name
+    }
+  }
+`;
+
+export const DELETE_SELLER_PAYOUT_METHOD_MUTATION = gql`
+  mutation DeleteSellerPayoutMethod($id: ID!) {
+    deleteSellerPayoutMethod(id: $id)
   }
 `;

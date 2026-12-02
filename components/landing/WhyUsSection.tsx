@@ -48,6 +48,18 @@ export function WhyUsSection() {
                 <div className="check-item">
                   <i className="bi bi-arrow-right-circle-fill" />
                   <div>
+                    <h5>Buy and sell on Marketplace</h5>
+                    <p>
+                      List gear or digital downloads, get approved, publish with
+                      Chapa or commission terms, and withdraw earnings to your
+                      wallet.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="check-item">
+                  <i className="bi bi-arrow-right-circle-fill" />
+                  <div>
                     <h5>Learn, meet, and grow</h5>
                     <p>
                       Workshops, masterclasses, exhibitions, festivals, and

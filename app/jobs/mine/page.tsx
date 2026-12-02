@@ -6,7 +6,7 @@ import { useQuery } from "@apollo/client/react";
 import { Suspense, useEffect, useMemo } from "react";
 
 import { JobPaymentBoostsPanel } from "@/components/jobs/JobPaymentBoostsPanel";
-import { ME_QUERY } from "@/lib/election-graphql";
+import { ME_QUERY } from "@/lib/auth-graphql";
 import { PAYMENT_SETTINGS_QUERY } from "@/lib/events-graphql";
 import {
   applicationDisplayLabel,
@@ -17,7 +17,7 @@ import {
   MY_JOB_APPLICATIONS_QUERY,
   MY_POSTED_JOBS_QUERY,
 } from "@/lib/jobs-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import type { MeQuery } from "@/types/auth-apollo";
 
 type PostedJob = {
   id: string;

@@ -62,7 +62,7 @@ Anyone can browse published listings, stores, and categories without logging in.
 
 Authenticated users must be **approved Canma community members** (`requireApprovedCommunityMember`). That means:
 
-1. A Canma account (login via `/election/login`)
+1. A Canma account (login via `/login`)
 2. An approved community join request (`community_join_requests` with status `APPROVED`)
 
 Unapproved or pending members receive a forbidden error when creating listings, sending inquiries, placing bids, or submitting wanted offers.
@@ -235,7 +235,7 @@ Any authenticated member can `reportMarketplaceListing` with a reason. Admins re
 
 Browse pages support query params: `q` (search), `category`, `sort` (`newest`, `popular`, `price_asc`, `price_desc`).
 
-Protected routes redirect unauthenticated users to `/election/login?next=...`.
+Protected routes redirect unauthenticated users to `/login?next=...`.
 
 ---
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import Link from "next/link";
-import { FORUM_SEARCH_QUERY } from "@/lib/forum-graphql";
+import { FORUM_SEARCH_QUERY, TRENDING_FEED_QUERY } from "@/lib/forum-graphql";
+import { FORUM_FEED_SORTS, parseForumFeedSort } from "@/lib/forum-board";
 import { ThreadList } from "@/components/forum/ThreadCard";
 import { ForumPageShell } from "@/components/forum/ForumPageShell";
 
@@ -15,15 +16,36 @@ export function ForumSearchClient({
   initialSort?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
-  const [submitted, setSubmitted] = useState(initialQuery);
-  const [sort, setSort] = useState(initialSort || "relevance");
+  const [submitted, setSubmitted] = useState(initialQuery.trim());
+  const [sort, setSort] = useState(
+    parseForumFeedSort(initialSort || "trending"),
+  );
 
-  const { data, loading } = useQuery(FORUM_SEARCH_QUERY, {
-    variables: { query: submitted || " ", sort, limit: 30 },
-    skip: !submitted,
-  });
+  const browsing = !submitted;
+  const searchSort = useMemo(() => {
+    if (sort === "trending" || sort === "discussed" || sort === "featured") {
+      return "relevance";
+    }
+    return sort;
+  }, [sort]);
 
-  const result = data as {
+  const { data: searchData, loading: searchLoading } = useQuery(
+    FORUM_SEARCH_QUERY,
+    {
+      variables: { query: submitted, sort: searchSort, limit: 30 },
+      skip: browsing,
+    },
+  );
+
+  const { data: feedData, loading: feedLoading } = useQuery(
+    TRENDING_FEED_QUERY,
+    {
+      variables: { sort, limit: 50 },
+      skip: !browsing,
+    },
+  );
+
+  const result = searchData as {
     forumSearch?: {
       threads: Parameters<typeof ThreadList>[0]["threads"];
       wiki_articles: Array<{ id: string; slug: string; title: string }>;
@@ -32,15 +54,23 @@ export function ForumSearchClient({
     };
   };
 
+  const feedThreads = (
+    feedData as {
+      trendingFeed?: Parameters<typeof ThreadList>[0]["threads"];
+    }
+  )?.trendingFeed;
+
   function search(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(query);
+    setSubmitted(query.trim());
   }
+
+  const loading = browsing ? feedLoading : searchLoading;
 
   return (
     <ForumPageShell
       title="Search discussions"
-      description="Find threads, tags, gear discussions, and wiki articles."
+      description="Find threads and wiki articles, or browse the live feed by sort."
       backHref="/discussion"
       backLabel="Back to discussion"
     >
@@ -67,12 +97,13 @@ export function ForumSearchClient({
                 id="forum-search-sort"
                 className="form-select"
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
+                onChange={(e) => setSort(parseForumFeedSort(e.target.value))}
               >
-                <option value="relevance">Relevance</option>
-                <option value="newest">Newest</option>
-                <option value="popular">Popular</option>
-                <option value="unanswered">Unanswered</option>
+                {FORUM_FEED_SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="col-md-2">
@@ -85,13 +116,33 @@ export function ForumSearchClient({
         </form>
       </div>
 
-      {loading ? <p className="text-muted">Searching…</p> : null}
+      {loading ? <p className="text-muted">Loading…</p> : null}
 
-      {result?.forumSearch ? (
+      {browsing && !loading ? (
+        <>
+          <p className="small text-muted mb-3">
+            Browsing feed · enter a search term for full-text results
+          </p>
+          <ThreadList threads={feedThreads ?? []} />
+        </>
+      ) : null}
+
+      {!browsing && result?.forumSearch ? (
         <>
           <p className="small text-muted mb-3">
             {result.forumSearch.threads_total} threads ·{" "}
             {result.forumSearch.wiki_total} wiki articles
+            {" · "}
+            <button
+              type="button"
+              className="btn btn-link btn-sm p-0 align-baseline"
+              onClick={() => {
+                setQuery("");
+                setSubmitted("");
+              }}
+            >
+              Clear search
+            </button>
           </p>
           {result.forumSearch.wiki_articles.length > 0 ? (
             <div className="mb-4">
@@ -107,11 +158,7 @@ export function ForumSearchClient({
           ) : null}
           <ThreadList threads={result.forumSearch.threads} />
         </>
-      ) : submitted ? null : (
-        <p className="text-muted">
-          Enter a search term to find discussions and wiki articles.
-        </p>
-      )}
+      ) : null}
     </ForumPageShell>
   );
 }

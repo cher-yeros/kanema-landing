@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { normalizeForumMediaKind } from "@/lib/forum-board";
+import { resolveCanmaMediaUrl } from "@/lib/graphql-env";
 import { timeAgo } from "./forum-utils";
 
 export type ThreadCardMedia = {
@@ -23,16 +25,25 @@ export type ThreadCardData = {
 
 function threadPreviewMedia(
   media: ThreadCardMedia[] | undefined,
-): ThreadCardMedia | null {
+): (ThreadCardMedia & { kind: string; url: string }) | null {
   if (!media?.length) return null;
+  const normalized = media.map((item) => ({
+    ...item,
+    kind: normalizeForumMediaKind(item.kind, item.url),
+    url: resolveCanmaMediaUrl(item.url),
+  }));
   return (
-    media.find((item) => item.kind === "image") ??
-    media.find((item) => item.kind === "video") ??
+    normalized.find((item) => item.kind === "image") ??
+    normalized.find((item) => item.kind === "video") ??
     null
   );
 }
 
-function ThreadCardMediaPreview({ media }: { media: ThreadCardMedia }) {
+function ThreadCardMediaPreview({
+  media,
+}: {
+  media: { kind: string; url: string };
+}) {
   if (media.kind === "image") {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -74,9 +85,12 @@ export function ThreadCard({ thread }: { thread: ThreadCardData }) {
         </div>
         <div className="flex-grow-1 min-w-0">
           <div className="d-flex flex-wrap gap-2 align-items-center mb-1 small text-muted">
-            <span>
+            <Link
+              href={`/discussion/c/${thread.community.slug}`}
+              className="text-decoration-none text-muted"
+            >
               {thread.community.icon_url} {thread.community.name}
-            </span>
+            </Link>
             <span>·</span>
             <span>{thread.author.full_name}</span>
             <span>·</span>
@@ -133,7 +147,7 @@ export function ThreadList({ threads }: { threads: ThreadCardData[] }) {
   if (!threads.length) {
     return (
       <p className="text-muted text-center py-5">
-        No discussions yet. Start the conversation!
+        No discussions match this view. Try another sort or space.
       </p>
     );
   }

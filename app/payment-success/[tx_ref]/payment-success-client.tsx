@@ -430,6 +430,12 @@ export function PaymentSuccessClient({ txRef }: { txRef: string }) {
                           Open download
                         </a>
                       ) : null}
+                      <Link
+                        href="/marketplace/my-products"
+                        className="btn btn-outline-secondary me-2 mb-2"
+                      >
+                        My products
+                      </Link>
                       {digitalPurchase?.listing?.slug ? (
                         <Link
                           href={`/marketplace/l/${digitalPurchase.listing.slug}`}
@@ -437,14 +443,7 @@ export function PaymentSuccessClient({ txRef }: { txRef: string }) {
                         >
                           View listing
                         </Link>
-                      ) : (
-                        <Link
-                          href="/marketplace/digital"
-                          className="btn btn-outline-secondary mb-2"
-                        >
-                          Digital Products
-                        </Link>
-                      )}
+                      ) : null}
                     </p>
                   ) : null}
                   {paymentKind === "course" && course ? (
@@ -537,10 +536,10 @@ export function PaymentSuccessClient({ txRef }: { txRef: string }) {
                 ) : null}
                 {paymentKind === "digital_purchase" ? (
                   <Link
-                    href="/marketplace/digital"
+                    href="/marketplace/my-products"
                     className="btn btn-outline-secondary"
                   >
-                    Digital Products
+                    My products
                   </Link>
                 ) : paymentKind === "course" ? (
                   <Link href="/learn" className="btn btn-outline-secondary">

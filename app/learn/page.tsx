@@ -23,7 +23,7 @@ export default async function LearnCatalogPage() {
             Home
           </Link>
           {" · "}
-          <Link href="/election/login" className="link-body-emphasis">
+          <Link href="/login" className="link-body-emphasis">
             Member sign in
           </Link>
         </p>

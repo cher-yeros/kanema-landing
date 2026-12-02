@@ -1,15 +1,21 @@
 /** Android / iOS identifiers — must match the Flutter app. */
-export const ANDROID_APPLICATION_ID = "com.example.kanema_app";
-export const IOS_BUNDLE_ID = "com.example.kanemaApp";
+export const ANDROID_APPLICATION_ID = "net.canmaet.app";
+export const IOS_BUNDLE_ID = "net.canmaet.app";
 
 /**
  * SHA-256 fingerprints of the Android signing cert(s).
- * Replace REPLACE_WITH_RELEASE_SHA256 after you generate a release keystore:
- *   keytool -list -v -keystore your-release.keystore
- * Also add the debug fingerprint for local App Link testing.
+ * Defaults include upload (release) + debug certs for App Link verification.
+ * Override with ANDROID_APP_LINK_SHA256 (comma-separated) if needed.
  */
+const DEFAULT_ANDROID_SHA256_FINGERPRINTS = [
+  // upload / release keystore (android/app/upload-keystore.jks)
+  "28:1A:93:39:FD:2D:58:C9:73:40:F0:BF:2E:95:91:A1:DF:41:BE:A6:A9:8B:56:47:C1:5A:F0:11:08:96:CD:ED",
+  // local debug keystore
+  "F6:19:CD:FD:E7:F5:82:7C:B3:71:9F:92:87:2F:92:CE:9F:B5:F2:6F:1B:35:04:61:7F:0B:16:65:92:FF:0C:E3",
+].join(",");
+
 export const ANDROID_SHA256_FINGERPRINTS = (
-  process.env.ANDROID_APP_LINK_SHA256 ?? "REPLACE_WITH_RELEASE_SHA256"
+  process.env.ANDROID_APP_LINK_SHA256 ?? DEFAULT_ANDROID_SHA256_FINGERPRINTS
 )
   .split(",")
   .map((s) => s.trim())

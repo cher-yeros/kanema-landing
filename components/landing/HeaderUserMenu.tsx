@@ -153,6 +153,33 @@ export function HeaderUserMenu() {
           <i className="bi bi-person" aria-hidden />
           My profile
         </Link>
+        <Link
+          href="/marketplace/mine"
+          className="header-user-menu__item"
+          role="menuitem"
+          onClick={closeMenu}
+        >
+          <i className="bi bi-box-seam" aria-hidden />
+          My listings
+        </Link>
+        <Link
+          href="/marketplace/my-products"
+          className="header-user-menu__item"
+          role="menuitem"
+          onClick={closeMenu}
+        >
+          <i className="bi bi-cloud-download" aria-hidden />
+          My products
+        </Link>
+        <Link
+          href="/marketplace/wallet"
+          className="header-user-menu__item"
+          role="menuitem"
+          onClick={closeMenu}
+        >
+          <i className="bi bi-wallet2" aria-hidden />
+          Wallet
+        </Link>
         <button
           type="button"
           className="header-user-menu__item header-user-menu__item--danger"

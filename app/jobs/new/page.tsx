@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useEffect, useState } from "react";
 
 import { JobSkillsInput } from "@/components/jobs/JobSkillsInput";
-import { ME_QUERY } from "@/lib/election-graphql";
+import { ME_QUERY } from "@/lib/auth-graphql";
 import { apolloErrorMessage } from "@/lib/apollo-error";
 import { CREATE_PRODUCTION_JOB_MUTATION } from "@/lib/jobs-graphql";
 import {
@@ -16,7 +16,12 @@ import {
   JOB_WORK_TYPE_LABELS,
   type JobPostingTypeId,
 } from "@/lib/jobs-filter-config";
-import type { MeQuery } from "@/types/election-apollo";
+import {
+  JOB_BENEFIT_DAILY,
+  JOB_BENEFIT_ONE_TIME,
+  JOB_BENEFIT_REGULAR_PERIODS,
+} from "@/lib/jobs-board-utils";
+import type { MeQuery } from "@/types/auth-apollo";
 
 const JOB_SKILL_SUGGESTIONS = [
   ...JOB_WORK_TYPE_LABELS.slice(0, 8),
@@ -50,19 +55,26 @@ export default function NewProductionJobPage() {
   const [description, setDescription] = useState("");
   const [modality, setModality] = useState("");
   const [location, setLocation] = useState("");
-  const [roleTag, setRoleTag] = useState("");
   const [productionKind, setProductionKind] = useState("");
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
-  const [budgetType, setBudgetType] = useState("");
-  const [budgetMin, setBudgetMin] = useState("");
-  const [budgetMax, setBudgetMax] = useState("");
+  const [includeBenefit, setIncludeBenefit] = useState(false);
+  const [benefitKind, setBenefitKind] = useState<"one-time" | "regular">(
+    "one-time",
+  );
+  const [benefitPeriod, setBenefitPeriod] = useState<string>(JOB_BENEFIT_DAILY);
+  const [benefitAmount, setBenefitAmount] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
   const [openPositions, setOpenPositions] = useState("1");
   const [error, setError] = useState<string | null>(null);
 
   const isShootCall = postingType === "SHOOT_CALL";
   const isQuickGig = postingType === "QUICK_GIG";
+  const resolvedBenefitType = !includeBenefit
+    ? null
+    : benefitKind === "one-time"
+      ? JOB_BENEFIT_ONE_TIME
+      : benefitPeriod;
 
   useEffect(() => {
     if (!meLoading && !me) {
@@ -89,6 +101,12 @@ export default function NewProductionJobPage() {
       if (isQuickGig && !location.trim()) {
         throw new Error("Location is required for quick gigs.");
       }
+      if (includeBenefit) {
+        const amount = Number.parseFloat(benefitAmount.trim());
+        if (!Number.isFinite(amount) || amount <= 0) {
+          throw new Error("Enter a benefit amount greater than zero.");
+        }
+      }
 
       const res = await createJob({
         variables: {
@@ -101,12 +119,11 @@ export default function NewProductionJobPage() {
             ends_on: endsOn.trim() || null,
             modality: modality.trim() || null,
             location: location.trim() || null,
-            role_tag: roleTag.trim() || null,
             open_positions: positions,
             skills: skills.length > 0 ? skills : null,
-            budget_type: budgetType.trim() || null,
-            budget_min: budgetMin.trim() || null,
-            budget_max: budgetMax.trim() || null,
+            budget_type: resolvedBenefitType,
+            budget_min: includeBenefit ? benefitAmount.trim() : null,
+            budget_max: null,
             budget_currency: "ETB",
           },
         },
@@ -246,7 +263,7 @@ export default function NewProductionJobPage() {
                   {!isQuickGig ? (
                     <div className="col-md-6">
                       <label className="form-label" htmlFor="category">
-                        Category
+                        Job type
                       </label>
                       <select
                         id="category"
@@ -263,25 +280,6 @@ export default function NewProductionJobPage() {
                       </select>
                     </div>
                   ) : null}
-
-                  <div className="col-md-6">
-                    <label className="form-label" htmlFor="work-type">
-                      {isQuickGig || isShootCall ? "Craft / role" : "Work type"}
-                    </label>
-                    <select
-                      id="work-type"
-                      className="form-select"
-                      value={roleTag}
-                      onChange={(e) => setRoleTag(e.target.value)}
-                    >
-                      <option value="">Select creative role…</option>
-                      {JOB_WORK_TYPE_LABELS.map((label) => (
-                        <option key={label} value={label}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
 
                   <div className="col-md-6">
                     <label className="form-label" htmlFor="open-positions">
@@ -356,59 +354,99 @@ export default function NewProductionJobPage() {
                   </div>
 
                   <div className="col-12">
-                    <label className="form-label" htmlFor="budget-type">
-                      Budget type
-                    </label>
-                    <select
-                      id="budget-type"
-                      className="form-select"
-                      value={budgetType}
-                      onChange={(e) => setBudgetType(e.target.value)}
-                    >
-                      <option value="">Select budget type…</option>
-                      <option value="Fixed">Fixed price</option>
-                      <option value="Hourly">Hourly</option>
-                      <option value="Day rate">Day rate</option>
-                      <option value="Negotiable">Negotiable</option>
-                    </select>
+                    <div className="form-check form-switch">
+                      <input
+                        id="include-benefit"
+                        className="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        checked={includeBenefit}
+                        onChange={(e) => setIncludeBenefit(e.target.checked)}
+                      />
+                      <label
+                        className="form-check-label"
+                        htmlFor="include-benefit"
+                      >
+                        Add benefit{" "}
+                        <span className="text-muted">(optional)</span>
+                      </label>
+                    </div>
+                    <p className="form-text mb-0">
+                      Optional pay or stipend for this listing.
+                    </p>
                   </div>
-                  {budgetType && budgetType !== "Negotiable" ? (
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="budget-min">
-                        {budgetType === "Hourly"
-                          ? "Rate min (ETB/hr)"
-                          : budgetType === "Day rate"
-                            ? "Day rate min (ETB)"
-                            : "Budget min (ETB)"}
-                      </label>
-                      <input
-                        id="budget-min"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        className="form-control"
-                        value={budgetMin}
-                        onChange={(e) => setBudgetMin(e.target.value)}
-                        placeholder="0"
-                      />
-                    </div>
-                  ) : null}
-                  {budgetType === "Fixed" ? (
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="budget-max">
-                        Budget max (ETB)
-                      </label>
-                      <input
-                        id="budget-max"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        className="form-control"
-                        value={budgetMax}
-                        onChange={(e) => setBudgetMax(e.target.value)}
-                        placeholder="Optional"
-                      />
-                    </div>
+                  {includeBenefit ? (
+                    <>
+                      <div className="col-12">
+                        <span className="form-label d-block">Cadence</span>
+                        <div className="d-flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${
+                              benefitKind === "one-time"
+                                ? "btn-dark"
+                                : "btn-outline-secondary"
+                            }`}
+                            onClick={() => setBenefitKind("one-time")}
+                          >
+                            One-time
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${
+                              benefitKind === "regular"
+                                ? "btn-dark"
+                                : "btn-outline-secondary"
+                            }`}
+                            onClick={() => setBenefitKind("regular")}
+                          >
+                            Regular
+                          </button>
+                        </div>
+                      </div>
+                      {benefitKind === "regular" ? (
+                        <div className="col-12">
+                          <span className="form-label d-block">Period</span>
+                          <div className="d-flex flex-wrap gap-2">
+                            {JOB_BENEFIT_REGULAR_PERIODS.map((period) => (
+                              <button
+                                key={period}
+                                type="button"
+                                className={`btn btn-sm ${
+                                  benefitPeriod === period
+                                    ? "btn-dark"
+                                    : "btn-outline-secondary"
+                                }`}
+                                onClick={() => setBenefitPeriod(period)}
+                              >
+                                {period}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+                      <div className="col-md-6">
+                        <label className="form-label" htmlFor="benefit-amount">
+                          Amount (ETB)
+                        </label>
+                        <input
+                          id="benefit-amount"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          className="form-control"
+                          value={benefitAmount}
+                          onChange={(e) => setBenefitAmount(e.target.value)}
+                          placeholder="e.g. 1500"
+                          required={includeBenefit}
+                        />
+                        <p className="form-text mb-0">
+                          {benefitKind === "one-time"
+                            ? "One-time benefit amount"
+                            : `${benefitPeriod} amount`}
+                        </p>
+                      </div>
+                    </>
                   ) : null}
                   <div className="col-12">
                     <JobSkillsInput

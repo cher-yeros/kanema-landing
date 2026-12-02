@@ -6,8 +6,8 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useEffect, useState } from "react";
 
 import { MarketplacePageShell } from "@/components/marketplace/MarketplacePageShell";
-import { ME_QUERY } from "@/lib/election-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import { ME_QUERY } from "@/lib/auth-graphql";
+import type { MeQuery } from "@/types/auth-apollo";
 import {
   MY_MARKETPLACE_STORE_QUERY,
   UPSERT_MARKETPLACE_STORE_MUTATION,
@@ -51,7 +51,7 @@ export default function NewStorePage() {
   useEffect(() => {
     if (!meLoading && !me) {
       router.replace(
-        `/election/login?next=${encodeURIComponent("/marketplace/stores/new")}`,
+        `/login?next=${encodeURIComponent("/marketplace/stores/new")}`,
       );
     }
   }, [me, meLoading, router]);

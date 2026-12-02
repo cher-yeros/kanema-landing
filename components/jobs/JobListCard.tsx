@@ -11,6 +11,8 @@ import {
   formatJobSchedule,
   formatPostedLabel,
   getJobTags,
+  jobIsFeatured,
+  jobIsUrgent,
 } from "@/lib/jobs-board-utils";
 import { jobPostingTypeLabel } from "@/lib/jobs-filter-config";
 
@@ -77,6 +79,12 @@ export function JobListCard({ job }: Props) {
             >
               {typeLabel}
             </span>
+            {jobIsFeatured(job) ? (
+              <span className="featured-tag">Featured</span>
+            ) : null}
+            {jobIsUrgent(job) ? (
+              <span className="featured-tag">Urgent hiring</span>
+            ) : null}
             <span className="job-list-card__posted">
               {formatPostedLabel(job.createdAt)}
             </span>

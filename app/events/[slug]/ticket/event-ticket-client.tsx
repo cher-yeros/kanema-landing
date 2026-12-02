@@ -133,7 +133,7 @@ export function EventTicketClient({ event }: { event: PublicEvent }) {
             </p>
             <Link
               className="btn btn-accent"
-              href={`/election/login?next=${encodeURIComponent(`/events/${event.slug}/ticket`)}`}
+              href={`/login?next=${encodeURIComponent(`/events/${event.slug}/ticket`)}`}
             >
               Sign in
             </Link>

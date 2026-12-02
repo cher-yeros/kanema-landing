@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 
-import { ME_QUERY } from "@/lib/election-graphql";
+import { ME_QUERY } from "@/lib/auth-graphql";
 import { PAYMENT_SETTINGS_QUERY } from "@/lib/events-graphql";
-import type { MeQuery } from "@/types/election-apollo";
+import type { MeQuery } from "@/types/auth-apollo";
 import { JobPaymentBoostsPanel } from "@/components/jobs/JobPaymentBoostsPanel";
 import { JobWorkStars } from "@/components/jobs/JobWorkReviewForm";
 import { apolloErrorMessage } from "@/lib/apollo-error";
@@ -192,7 +192,22 @@ export function JobDetailClient({
 
         <div className="d-flex flex-wrap align-items-start gap-2 mb-3">
           <span className="featured-tag">{typeLabel}</span>
-          <span className="featured-tag">{job.role_tag || "Production"}</span>
+          {job.boost_ids?.includes("featured") ? (
+            <span className="featured-tag">Featured</span>
+          ) : null}
+          {job.boost_ids?.includes("urgent") ? (
+            <span className="featured-tag">Urgent hiring</span>
+          ) : null}
+          {job.boost_ids?.includes("homepage") ? (
+            <span className="featured-tag">Homepage spotlight</span>
+          ) : null}
+          {job.boost_ids?.includes("social") ? (
+            <span className="featured-tag">
+              {job.social_promoted_at
+                ? "Social posted"
+                : "Social promotion pending"}
+            </span>
+          ) : null}
           <span className="badge rounded-pill text-bg-secondary small">
             {jobStatusLabel(job.status)}
           </span>
@@ -247,7 +262,7 @@ export function JobDetailClient({
           <div className="job-detail-facts">
             {formatJobBudget(job) ? (
               <div className="job-detail-fact">
-                <span className="job-detail-fact__label">Budget</span>
+                <span className="job-detail-fact__label">Benefit</span>
                 <span className="job-detail-fact__value">
                   {formatJobBudget(job)}
                 </span>
@@ -271,14 +286,8 @@ export function JobDetailClient({
             ) : null}
             {job.modality ? (
               <div className="job-detail-fact">
-                <span className="job-detail-fact__label">Category</span>
+                <span className="job-detail-fact__label">Job type</span>
                 <span className="job-detail-fact__value">{job.modality}</span>
-              </div>
-            ) : null}
-            {job.role_tag ? (
-              <div className="job-detail-fact">
-                <span className="job-detail-fact__label">Craft</span>
-                <span className="job-detail-fact__value">{job.role_tag}</span>
               </div>
             ) : null}
             {(job.open_positions ?? 1) > 0 ? (
@@ -318,8 +327,8 @@ export function JobDetailClient({
         <div className="info-box mb-5">
           <h3 className="h5 mb-2">Under review</h3>
           <p className="mb-3">
-            Your posting was submitted and is waiting for admin approval. You
-            will be able to pay (if required) after it is approved.
+            Your posting was submitted and is waiting for admin approval. After
+            approval, choose a package and complete checkout to make it live.
           </p>
           <Link className="btn btn-outline-secondary" href="/jobs/mine">
             My dashboard

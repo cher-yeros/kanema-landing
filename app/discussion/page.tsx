@@ -1,65 +1,39 @@
-import Link from "next/link";
+import { ForumHomeBoard } from "@/components/forum/ForumHomeBoard";
+import { parseForumFeedSort } from "@/lib/forum-board";
 import { fetchForumCommunities, fetchTrendingFeed } from "@/lib/forum-public";
-import { CommunityGrid } from "@/components/forum/CommunityCard";
-import { ThreadList } from "@/components/forum/ThreadCard";
 
-export default async function ForumHomePage() {
+type Props = {
+  searchParams: Promise<{ sort?: string; space?: string }>;
+};
+
+export default async function ForumHomePage({ searchParams }: Props) {
+  const sp = await searchParams;
+  const sort = parseForumFeedSort(sp.sort);
+  const space = sp.space?.trim() || null;
+
   let communities: Awaited<ReturnType<typeof fetchForumCommunities>> = [];
-  let trending: Awaited<ReturnType<typeof fetchTrendingFeed>> = [];
+  let threads: Awaited<ReturnType<typeof fetchTrendingFeed>> = [];
   try {
-    [communities, trending] = await Promise.all([
+    [communities, threads] = await Promise.all([
       fetchForumCommunities(),
-      fetchTrendingFeed("trending", 8),
+      fetchTrendingFeed(sort, 50),
     ]);
   } catch {
     /* backend may be offline */
   }
 
-  return (
-    <>
-      <section id="discussion-feed" className="services section">
-        <div className="container" data-aos="fade-up" data-aos-delay="100">
-          <div className="row g-4">
-            <div className="col-lg-8">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h2 className="h4 mb-0">Trending today</h2>
-                <Link href="/discussion/search?sort=popular" className="small">
-                  View all
-                </Link>
-              </div>
-              <ThreadList threads={trending} />
-            </div>
-            <div className="col-lg-4">
-              <h2 className="h5 mb-3">Feed filters</h2>
-              <div className="d-flex flex-column gap-2 mb-4">
-                {[
-                  { sort: "trending", label: "Trending" },
-                  { sort: "newest", label: "Latest" },
-                  { sort: "popular", label: "Most upvoted" },
-                  { sort: "discussed", label: "Most discussed" },
-                  { sort: "unanswered", label: "Unanswered" },
-                  { sort: "featured", label: "Featured projects" },
-                ].map((f) => (
-                  <Link
-                    key={f.sort}
-                    href={`/discussion/search?sort=${f.sort}`}
-                    className="offering-block p-2 px-3 text-decoration-none small forum-feed-link"
-                  >
-                    {f.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+  // Unanswered on trendingFeed is order-only; narrow locally for the board UX.
+  const feed =
+    sort === "unanswered"
+      ? threads.filter((t) => (t.reply_count ?? 0) === 0)
+      : threads;
 
-      <section id="discussion-communities" className="section light-background">
-        <div className="container">
-          <h2 className="h4 mb-4">Communities</h2>
-          <CommunityGrid communities={communities} />
-        </div>
-      </section>
-    </>
+  return (
+    <ForumHomeBoard
+      communities={communities}
+      threads={feed}
+      sort={sort}
+      space={space}
+    />
   );
 }
