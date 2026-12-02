@@ -90,6 +90,11 @@ export const MARKETPLACE_BOOST_ADDONS: MarketplaceBoostAddon[] = [
     price: 400,
   },
   { id: "social", name: "Social Media Promotion", price: 1500 },
+  {
+    id: "telegram-pin",
+    name: "Pin on Telegram",
+    price: 1000,
+  },
 ];
 
 export type MarketplaceValueComparisonRow = {

@@ -1,16 +1,49 @@
 import { canmaApiBaseUrl } from "@/lib/graphql-env";
 
-/** Public site origin for absolute URLs (OG tags, canonical links). */
-export function siteOrigin(): string {
-  const explicit =
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || process.env.SITE_URL?.trim();
-  if (explicit) return explicit.replace(/\/+$/, "");
+const CANONICAL_SITE_ORIGIN = "https://canmaet.net";
 
+function normalizeOrigin(raw: string): string {
+  return raw.trim().replace(/\/+$/, "");
+}
+
+function isVercelAppHost(originOrHost: string): boolean {
+  try {
+    const host = originOrHost.includes("://")
+      ? new URL(originOrHost).hostname
+      : originOrHost.replace(/^https?:\/\//, "").split("/")[0];
+    return /(^|\.)vercel\.app$/i.test(host);
+  } catch {
+    return /vercel\.app/i.test(originOrHost);
+  }
+}
+
+/** Public site origin for absolute URLs (OG tags, canonical links, /open redirects). */
+export function siteOrigin(): string {
+  const explicit = normalizeOrigin(
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+      process.env.SITE_URL?.trim() ||
+      "",
+  );
+  // Never treat ephemeral Vercel deployment hosts as the public site.
+  if (explicit && !isVercelAppHost(explicit)) return explicit;
+
+  const vercelEnv = (process.env.VERCEL_ENV || "").trim().toLowerCase();
+  // Production (and unset local production builds) always use the real domain.
+  if (
+    vercelEnv === "production" ||
+    (!vercelEnv && process.env.NODE_ENV === "production")
+  ) {
+    return CANONICAL_SITE_ORIGIN;
+  }
+
+  // Preview / development on Vercel may use the deployment URL.
   const vercel = process.env.VERCEL_URL?.trim();
-  if (vercel) return `https://${vercel.replace(/^https?:\/\//, "")}`;
+  if (vercel && vercelEnv === "preview") {
+    return `https://${vercel.replace(/^https?:\/\//, "")}`;
+  }
 
   return process.env.NODE_ENV === "production"
-    ? "https://canmaet.net"
+    ? CANONICAL_SITE_ORIGIN
     : "http://localhost:3000";
 }
 

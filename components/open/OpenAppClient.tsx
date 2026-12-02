@@ -64,8 +64,10 @@ export function OpenAppClient({ path, webUrl }: Props) {
       };
     }
 
-    // Desktop / unknown: go straight to the web content.
-    window.location.replace(webUrl);
+    // Desktop / unknown: stay on this origin for the content path when possible
+    // (avoids bouncing to a Vercel preview host baked into absoluteSiteUrl).
+    const sameOriginPath = path.startsWith("/") ? path : `/${path}`;
+    window.location.replace(sameOriginPath || webUrl);
   }, [path, storeUrl, webUrl]);
 
   return (

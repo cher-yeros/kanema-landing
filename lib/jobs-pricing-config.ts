@@ -118,6 +118,14 @@ export const JOBS_BOOST_ADDONS: JobsBoostAddon[] = [
       "Promote the role across Canma social channels to attract more applicants.",
     icon: "bi-share",
   },
+  {
+    id: "telegram-pin",
+    name: "Pin on Telegram",
+    price: 1000,
+    description:
+      "Pin your job post to the top of the Canma Jobs Telegram channel.",
+    icon: "bi-pin-angle",
+  },
 ];
 
 export type JobsValueComparisonRow = {
