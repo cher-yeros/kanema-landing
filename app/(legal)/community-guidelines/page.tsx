@@ -76,12 +76,18 @@ export default function CommunityGuidelinesPage() {
           <li>Illegal activity, scams, or fraud</li>
           <li>Harassment, threats, hate speech, or targeted abuse</li>
           <li>
-            Sexual content involving minors, exploitation, or non-consensual
-            intimate imagery
+            Child sexual abuse and exploitation (CSAE), child sexual abuse
+            material (CSAM), sexual content involving minors, grooming, or
+            non-consensual intimate imagery
           </li>
           <li>Graphic violence intended to shock or glorify harm</li>
           <li>Malware, phishing, or social-engineering attempts</li>
         </ul>
+        <p>
+          Full child safety standards (including how we remove CSAM and report
+          to authorities):{" "}
+          <Link href="/child-safety">Child Safety Standards</Link>.
+        </p>
       </div>
 
       <div className="content-section">

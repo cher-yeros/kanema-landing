@@ -4,6 +4,7 @@ const LEGAL_LINKS = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Use" },
   { href: "/community-guidelines", label: "Community Guidelines" },
+  { href: "/child-safety", label: "Child Safety" },
   { href: "/account-deletion", label: "Account Deletion" },
 ] as const;
 
