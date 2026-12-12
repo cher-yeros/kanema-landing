@@ -38,8 +38,12 @@ export function createJoinCommunityFormSchema(interestIds: string[]) {
       ),
     gender: yup
       .string()
-      .oneOf(["MALE", "FEMALE"], "Please select Male or Female.")
-      .required("Please select Male or Female."),
+      .default("")
+      .test(
+        "required-gender",
+        "Please select Male or Female.",
+        (v) => v === "MALE" || v === "FEMALE",
+      ),
     password: yup
       .string()
       .required("Please choose a password.")
