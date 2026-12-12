@@ -11,6 +11,7 @@ export const SUBMIT_COMMUNITY_JOIN = gql`
         id
         full_name
         email
+        gender
         phone
         role
         is_verified
@@ -29,6 +30,7 @@ export const LOGIN_COMMUNITY_MEMBER = gql`
         id
         full_name
         email
+        gender
         phone
         role
         is_verified
@@ -45,6 +47,7 @@ export const MY_COMMUNITY_JOIN_QUERY = gql`
       full_name
       phone
       email
+      gender
     }
   }
 `;

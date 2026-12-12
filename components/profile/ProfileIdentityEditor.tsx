@@ -32,13 +32,15 @@ import { useAppDispatch } from "@/lib/store/hooks";
 type ProfileUser = {
   id: string;
   full_name: string;
-  email: string;
+  email: string | null;
+  gender?: string | null;
   phone: string | null;
 };
 
 type CommunityJoinProfile = {
   full_name: string;
   phone: string | null;
+  gender?: string | null;
   city: string | null;
   role: string;
   interests: string[];
@@ -72,9 +74,19 @@ function buildDefaultValues(
     ? (COMMUNITY_JOIN_ROLE_FROM_GRAPHQL[communityJoin.role] ?? "creative")
     : "creative";
 
+  const rawEmail = (me.email ?? "").trim();
+  const email = rawEmail.toLowerCase().endsWith("@phone.canma.local")
+    ? ""
+    : rawEmail;
+  const rawGender = (communityJoin?.gender ?? me.gender ?? "").toUpperCase();
+  const gender: ProfileIdentityEditorValues["gender"] =
+    rawGender === "MALE" || rawGender === "FEMALE" ? rawGender : "MALE";
+
   return {
     fullName: communityJoin?.full_name ?? me.full_name,
     phone,
+    email,
+    gender,
     city: communityJoin?.city ?? "",
     role: roleKey,
     interests: communityJoin?.interests ?? [],
@@ -202,6 +214,8 @@ export function ProfileIdentityEditor({
       variables: {
         input: {
           full_name: values.fullName.trim(),
+          email: values.email?.trim() || null,
+          gender: values.gender,
           phone: formatEthiopiaPhoneForApi(values.phone),
           ...(communityJoin
             ? {
@@ -337,6 +351,49 @@ export function ProfileIdentityEditor({
                 {errors.fullName?.message ? (
                   <div className="invalid-feedback d-block">
                     {errors.fullName.message}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="col-md-6">
+                <label htmlFor="profile-identity-email" className="form-label">
+                  Email <span className="text-muted fw-normal">(optional)</span>
+                </label>
+                <input
+                  id="profile-identity-email"
+                  type="email"
+                  autoComplete="email"
+                  className={`form-control${errors.email ? " is-invalid" : ""}`}
+                  placeholder="you@example.com"
+                  disabled={loading}
+                  {...register("email")}
+                />
+                {errors.email?.message ? (
+                  <div className="invalid-feedback d-block">
+                    {errors.email.message}
+                  </div>
+                ) : null}
+                <p className="form-text mb-0">
+                  Required for paid events and checkouts.
+                </p>
+              </div>
+
+              <div className="col-md-6">
+                <label htmlFor="profile-identity-gender" className="form-label">
+                  Gender
+                </label>
+                <select
+                  id="profile-identity-gender"
+                  className={`form-select${errors.gender ? " is-invalid" : ""}`}
+                  disabled={loading}
+                  {...register("gender")}
+                >
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                </select>
+                {errors.gender?.message ? (
+                  <div className="invalid-feedback d-block">
+                    {errors.gender.message}
                   </div>
                 ) : null}
               </div>

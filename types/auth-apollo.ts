@@ -3,7 +3,8 @@
 export type GqlUser = {
   id: string;
   full_name: string;
-  email: string;
+  email: string | null;
+  gender?: "MALE" | "FEMALE" | null;
   phone: string;
   role: string;
   is_verified: boolean;

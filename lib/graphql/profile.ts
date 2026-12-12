@@ -14,6 +14,7 @@ export const MY_PROFILE_QUERY = gql`
       status
       full_name
       email
+      gender
       phone
       city
       role
@@ -43,6 +44,7 @@ export const UPDATE_MY_IDENTITY = gql`
         status
         full_name
         email
+        gender
         phone
         city
         role

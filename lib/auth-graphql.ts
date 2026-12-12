@@ -5,6 +5,7 @@ export const USER_FIELDS = gql`
     id
     full_name
     email
+    gender
     phone
     role
     is_verified

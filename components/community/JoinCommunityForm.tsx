@@ -114,6 +114,8 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
           input: {
             full_name: values.fullName.trim(),
             phone: formatEthiopiaPhoneForApi(values.phone),
+            ...(values.email?.trim() ? { email: values.email.trim() } : {}),
+            gender: values.gender,
             password: values.password,
             city: values.city?.trim(),
             role: mapCommunityJoinRole(values.role),
@@ -153,8 +155,7 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
       }
 
       const phone =
-        payload.user?.phone?.trim() ||
-        formatEthiopiaPhoneForApi(values.phone);
+        payload.user?.phone?.trim() || formatEthiopiaPhoneForApi(values.phone);
       const needsVerify = payload.user?.is_verified !== true;
 
       if (needsVerify && phone) {
@@ -295,264 +296,316 @@ export function JoinCommunityForm({ nextUrl }: { nextUrl?: string }) {
                 />
               </div>
             ) : (
-            <form
-              className="php-email-form"
-              noValidate
-              onSubmit={handleSubmit(onSubmit)}
-            >
-              {/* Honeypot (spam protection) */}
-              <input
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                data-lpignore="true"
-                data-1p-ignore
-                data-form-type="other"
-                style={{
-                  position: "absolute",
-                  left: "-10000px",
-                  top: "auto",
-                  width: 1,
-                  height: 1,
-                  overflow: "hidden",
-                }}
-                aria-hidden="true"
-                {...register(JOIN_COMMUNITY_HONEYPOT_FIELD)}
-              />
-
-              <div className="row g-3">
-                <div className="col-sm-6">
-                  <label
-                    htmlFor="join-community-fullName"
-                    className="form-label"
-                  >
-                    Full Name
-                  </label>
-                  <input
-                    id="join-community-fullName"
-                    type="text"
-                    autoComplete="name"
-                    className={`form-control${errors.fullName ? " is-invalid" : ""}`}
-                    placeholder="Your full name"
-                    {...register("fullName")}
-                  />
-                  {errors.fullName?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.fullName.message}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="col-sm-6">
-                  <label htmlFor="join-community-phone" className="form-label">
-                    Phone
-                  </label>
-                  <Controller
-                    name="phone"
-                    control={control}
-                    render={({ field }) => (
-                      <EthiopiaPhoneInput
-                        id="join-community-phone"
-                        value={field.value}
-                        onChange={field.onChange}
-                        invalid={Boolean(errors.phone)}
-                      />
-                    )}
-                  />
-                  {errors.phone?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.phone.message}
-                    </div>
-                  ) : null}
-                  <p className="form-text mb-0">
-                    Your phone number is your account ID for sign-in and SMS
-                    verification.
-                  </p>
-                </div>
-                <div className="col-sm-6">
-                  <label htmlFor="join-community-city" className="form-label">
-                    City (optional)
-                  </label>
-                  <input
-                    id="join-community-city"
-                    type="text"
-                    autoComplete="address-level2"
-                    className={`form-control${errors.city ? " is-invalid" : ""}`}
-                    placeholder="Addis Ababa"
-                    {...register("city")}
-                  />
-                  {errors.city?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.city.message}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="col-sm-6">
-                  <label
-                    htmlFor="join-community-password"
-                    className="form-label"
-                  >
-                    Password
-                  </label>
-                  <input
-                    id="join-community-password"
-                    type="password"
-                    autoComplete="new-password"
-                    className={`form-control${errors.password ? " is-invalid" : ""}`}
-                    placeholder="At least 8 characters"
-                    {...register("password")}
-                  />
-                  {errors.password?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.password.message}
-                    </div>
-                  ) : null}
-                </div>
-                <div className="col-sm-6">
-                  <label
-                    htmlFor="join-community-confirmPassword"
-                    className="form-label"
-                  >
-                    Confirm password
-                  </label>
-                  <input
-                    id="join-community-confirmPassword"
-                    type="password"
-                    autoComplete="new-password"
-                    className={`form-control${errors.confirmPassword ? " is-invalid" : ""}`}
-                    placeholder="Repeat password"
-                    {...register("confirmPassword")}
-                  />
-                  {errors.confirmPassword?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.confirmPassword.message}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="col-12">
-                  <Controller
-                    name="avatarUrl"
-                    control={control}
-                    render={({ field }) => (
-                      <ProfilePictureUpload
-                        value={field.value || null}
-                        onChange={(url) => field.onChange(url ?? "")}
-                        disabled={isSubmitting || banner === "sent"}
-                        error={errors.avatarUrl?.message ?? null}
-                      />
-                    )}
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label htmlFor="join-community-role" className="form-label">
-                    You are joining as
-                  </label>
-                  <select
-                    id="join-community-role"
-                    className={`form-select${errors.role ? " is-invalid" : ""}`}
-                    {...register("role")}
-                  >
-                    <option value="creative">Creative</option>
-                    <option value="producer">Producer / crew</option>
-                    <option value="business">Business / partner</option>
-                    <option value="student">Student</option>
-                    <option value="volunteer">Volunteer</option>
-                    <option value="other">Other</option>
-                  </select>
-                  {errors.role?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.role.message}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="col-12">
-                  <CommunityInterestsField
-                    control={control}
-                    options={interestOptions}
-                    loading={interestsLoading}
-                    error={errors.interests}
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label
-                    htmlFor="join-community-portfolioUrl"
-                    className="form-label"
-                  >
-                    Portfolio / social link (optional)
-                  </label>
-                  <input
-                    id="join-community-portfolioUrl"
-                    type="url"
-                    inputMode="url"
-                    autoComplete="url"
-                    className={`form-control${errors.portfolioUrl ? " is-invalid" : ""}`}
-                    placeholder="https://…"
-                    {...register("portfolioUrl")}
-                  />
-                  {errors.portfolioUrl?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.portfolioUrl.message}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="col-12">
-                  <label
-                    htmlFor="join-community-message"
-                    className="form-label"
-                  >
-                    Message (optional)
-                  </label>
-                  <textarea
-                    id="join-community-message"
-                    rows={4}
-                    className={`form-control${errors.message ? " is-invalid" : ""}`}
-                    placeholder="Tell us what you want to collaborate on…"
-                    {...register("message")}
-                  />
-                  {errors.message?.message ? (
-                    <div className="invalid-feedback d-block">
-                      {errors.message.message}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="my-3">
-                <div
-                  className="loading"
-                  style={{ display: isSubmitting ? "block" : "none" }}
-                >
-                  Loading
-                </div>
-                <div
-                  className="error-message"
-                  style={{ display: errors.root?.message ? "block" : "none" }}
-                >
-                  {errors.root?.message}
-                </div>
-                <div
-                  className="sent-message"
-                  style={{ display: banner === "sent" ? "block" : "none" }}
-                >
-                  {successMessage ?? "Thanks! Your request was submitted."}
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="dispatch-btn"
-                disabled={isSubmitting || banner === "sent" || interestsLoading}
+              <form
+                className="php-email-form"
+                noValidate
+                onSubmit={handleSubmit(onSubmit)}
               >
-                <i className="bi bi-arrow-right-circle-fill" />
-                <span>{buttonLabel}</span>
-              </button>
-            </form>
+                {/* Honeypot (spam protection) */}
+                <input
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore
+                  data-form-type="other"
+                  style={{
+                    position: "absolute",
+                    left: "-10000px",
+                    top: "auto",
+                    width: 1,
+                    height: 1,
+                    overflow: "hidden",
+                  }}
+                  aria-hidden="true"
+                  {...register(JOIN_COMMUNITY_HONEYPOT_FIELD)}
+                />
+
+                <div className="row g-3">
+                  <div className="col-sm-6">
+                    <label
+                      htmlFor="join-community-fullName"
+                      className="form-label"
+                    >
+                      Full Name
+                    </label>
+                    <input
+                      id="join-community-fullName"
+                      type="text"
+                      autoComplete="name"
+                      className={`form-control${errors.fullName ? " is-invalid" : ""}`}
+                      placeholder="Your full name"
+                      {...register("fullName")}
+                    />
+                    {errors.fullName?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.fullName.message}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="col-sm-6">
+                    <label
+                      htmlFor="join-community-phone"
+                      className="form-label"
+                    >
+                      Phone
+                    </label>
+                    <Controller
+                      name="phone"
+                      control={control}
+                      render={({ field }) => (
+                        <EthiopiaPhoneInput
+                          id="join-community-phone"
+                          value={field.value}
+                          onChange={field.onChange}
+                          invalid={Boolean(errors.phone)}
+                        />
+                      )}
+                    />
+                    {errors.phone?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.phone.message}
+                      </div>
+                    ) : null}
+                    <p className="form-text mb-0">
+                      Your phone number is your account ID for sign-in and SMS
+                      verification.
+                    </p>
+                  </div>
+                  <div className="col-sm-6">
+                    <label
+                      htmlFor="join-community-email"
+                      className="form-label"
+                    >
+                      Email{" "}
+                      <span className="text-muted fw-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="join-community-email"
+                      type="email"
+                      autoComplete="email"
+                      className={`form-control${errors.email ? " is-invalid" : ""}`}
+                      placeholder="you@example.com"
+                      {...register("email")}
+                    />
+                    {errors.email?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.email.message}
+                      </div>
+                    ) : null}
+                    <p className="form-text mb-0">
+                      Needed later for paid events and checkouts.
+                    </p>
+                  </div>
+                  <div className="col-sm-6">
+                    <label
+                      htmlFor="join-community-gender"
+                      className="form-label"
+                    >
+                      Gender
+                    </label>
+                    <select
+                      id="join-community-gender"
+                      className={`form-select${errors.gender ? " is-invalid" : ""}`}
+                      {...register("gender")}
+                    >
+                      <option value="">Select…</option>
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                    </select>
+                    {errors.gender?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.gender.message}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="col-sm-6">
+                    <label htmlFor="join-community-city" className="form-label">
+                      City (optional)
+                    </label>
+                    <input
+                      id="join-community-city"
+                      type="text"
+                      autoComplete="address-level2"
+                      className={`form-control${errors.city ? " is-invalid" : ""}`}
+                      placeholder="Addis Ababa"
+                      {...register("city")}
+                    />
+                    {errors.city?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.city.message}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="col-sm-6">
+                    <label
+                      htmlFor="join-community-password"
+                      className="form-label"
+                    >
+                      Password
+                    </label>
+                    <input
+                      id="join-community-password"
+                      type="password"
+                      autoComplete="new-password"
+                      className={`form-control${errors.password ? " is-invalid" : ""}`}
+                      placeholder="At least 8 characters"
+                      {...register("password")}
+                    />
+                    {errors.password?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.password.message}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="col-sm-6">
+                    <label
+                      htmlFor="join-community-confirmPassword"
+                      className="form-label"
+                    >
+                      Confirm password
+                    </label>
+                    <input
+                      id="join-community-confirmPassword"
+                      type="password"
+                      autoComplete="new-password"
+                      className={`form-control${errors.confirmPassword ? " is-invalid" : ""}`}
+                      placeholder="Repeat password"
+                      {...register("confirmPassword")}
+                    />
+                    {errors.confirmPassword?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.confirmPassword.message}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="col-12">
+                    <Controller
+                      name="avatarUrl"
+                      control={control}
+                      render={({ field }) => (
+                        <ProfilePictureUpload
+                          value={field.value || null}
+                          onChange={(url) => field.onChange(url ?? "")}
+                          disabled={isSubmitting || banner === "sent"}
+                          error={errors.avatarUrl?.message ?? null}
+                        />
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-12">
+                    <label htmlFor="join-community-role" className="form-label">
+                      You are joining as
+                    </label>
+                    <select
+                      id="join-community-role"
+                      className={`form-select${errors.role ? " is-invalid" : ""}`}
+                      {...register("role")}
+                    >
+                      <option value="creative">Creative</option>
+                      <option value="producer">Producer / crew</option>
+                      <option value="business">Business / partner</option>
+                      <option value="student">Student</option>
+                      <option value="volunteer">Volunteer</option>
+                      <option value="other">Other</option>
+                    </select>
+                    {errors.role?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.role.message}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="col-12">
+                    <CommunityInterestsField
+                      control={control}
+                      options={interestOptions}
+                      loading={interestsLoading}
+                      error={errors.interests}
+                    />
+                  </div>
+
+                  <div className="col-12">
+                    <label
+                      htmlFor="join-community-portfolioUrl"
+                      className="form-label"
+                    >
+                      Portfolio / social link (optional)
+                    </label>
+                    <input
+                      id="join-community-portfolioUrl"
+                      type="url"
+                      inputMode="url"
+                      autoComplete="url"
+                      className={`form-control${errors.portfolioUrl ? " is-invalid" : ""}`}
+                      placeholder="https://…"
+                      {...register("portfolioUrl")}
+                    />
+                    {errors.portfolioUrl?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.portfolioUrl.message}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="col-12">
+                    <label
+                      htmlFor="join-community-message"
+                      className="form-label"
+                    >
+                      Message (optional)
+                    </label>
+                    <textarea
+                      id="join-community-message"
+                      rows={4}
+                      className={`form-control${errors.message ? " is-invalid" : ""}`}
+                      placeholder="Tell us what you want to collaborate on…"
+                      {...register("message")}
+                    />
+                    {errors.message?.message ? (
+                      <div className="invalid-feedback d-block">
+                        {errors.message.message}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="my-3">
+                  <div
+                    className="loading"
+                    style={{ display: isSubmitting ? "block" : "none" }}
+                  >
+                    Loading
+                  </div>
+                  <div
+                    className="error-message"
+                    style={{ display: errors.root?.message ? "block" : "none" }}
+                  >
+                    {errors.root?.message}
+                  </div>
+                  <div
+                    className="sent-message"
+                    style={{ display: banner === "sent" ? "block" : "none" }}
+                  >
+                    {successMessage ?? "Thanks! Your request was submitted."}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="dispatch-btn"
+                  disabled={
+                    isSubmitting || banner === "sent" || interestsLoading
+                  }
+                >
+                  <i className="bi bi-arrow-right-circle-fill" />
+                  <span>{buttonLabel}</span>
+                </button>
+              </form>
             )}
           </div>
         </div>

@@ -16,6 +16,7 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [gender, setGender] = useState<"MALE" | "FEMALE" | "">("");
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<"register" | "verify" | "done">("register");
   const [verifyPhone, setVerifyPhone] = useState("");
@@ -31,6 +32,10 @@ export default function RegisterPage() {
       setError("Enter a valid 9-digit mobile number starting with 9 or 7.");
       return;
     }
+    if (gender !== "MALE" && gender !== "FEMALE") {
+      setError("Please select Male or Female.");
+      return;
+    }
     const apiPhone = formatEthiopiaPhoneForApi(phone);
     try {
       const res = await register({
@@ -38,6 +43,7 @@ export default function RegisterPage() {
           input: {
             phone: apiPhone,
             password,
+            gender,
             ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
           },
         },
@@ -169,6 +175,29 @@ export default function RegisterPage() {
                         onChange={(e) => setFullName(e.target.value)}
                         autoComplete="name"
                       />
+                    </div>
+                    <div className="col-12">
+                      <label htmlFor="register-gender" className="form-label">
+                        Gender
+                      </label>
+                      <select
+                        id="register-gender"
+                        className="form-select"
+                        value={gender}
+                        onChange={(e) =>
+                          setGender(
+                            e.target.value === "MALE" ||
+                              e.target.value === "FEMALE"
+                              ? e.target.value
+                              : "",
+                          )
+                        }
+                        required
+                      >
+                        <option value="">Select…</option>
+                        <option value="MALE">Male</option>
+                        <option value="FEMALE">Female</option>
+                      </select>
                     </div>
                   </div>
 

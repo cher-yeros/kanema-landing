@@ -27,6 +27,19 @@ export function createJoinCommunityFormSchema(interestIds: string[]) {
         "Enter a valid 9-digit mobile number starting with 9 or 7.",
         (value) => !value || isValidEthiopiaLocalPhone(value),
       ),
+    email: yup
+      .string()
+      .trim()
+      .default("")
+      .test(
+        "optional-email",
+        "Please enter a valid email address.",
+        (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+      ),
+    gender: yup
+      .string()
+      .oneOf(["MALE", "FEMALE"], "Please select Male or Female.")
+      .required("Please select Male or Female."),
     password: yup
       .string()
       .required("Please choose a password.")
@@ -59,10 +72,12 @@ export type JoinCommunityFormValues = yup.InferType<
   ReturnType<typeof createJoinCommunityFormSchema>
 >;
 
-export const joinCommunityFormDefaultValues: JoinCommunityFormValues = {
+export const joinCommunityFormDefaultValues = {
   [JOIN_COMMUNITY_HONEYPOT_FIELD]: "",
   fullName: "",
   phone: "",
+  email: "",
+  gender: "",
   password: "",
   confirmPassword: "",
   city: "",
@@ -71,4 +86,4 @@ export const joinCommunityFormDefaultValues: JoinCommunityFormValues = {
   portfolioUrl: "",
   message: "",
   avatarUrl: "",
-};
+} as JoinCommunityFormValues;

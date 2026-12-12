@@ -1,10 +1,7 @@
 import * as yup from "yup";
 
 import { isValidEthiopiaLocalPhone } from "@/lib/ethiopia-phone";
-import {
-  normalizeUsername,
-  usernameValidationError,
-} from "@/lib/username";
+import { normalizeUsername, usernameValidationError } from "@/lib/username";
 
 const ROLE_VALUES = [
   "creative",
@@ -27,6 +24,19 @@ export function createProfileIdentityEditorSchema(interestIds: string[]) {
         "Enter a valid 9-digit mobile number starting with 9 or 7.",
         (value) => !value || isValidEthiopiaLocalPhone(value),
       ),
+    email: yup
+      .string()
+      .trim()
+      .default("")
+      .test(
+        "optional-email",
+        "Please enter a valid email address.",
+        (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+      ),
+    gender: yup
+      .string()
+      .oneOf(["MALE", "FEMALE"], "Please select Male or Female.")
+      .required("Please select Male or Female."),
     city: yup.string().trim().default(""),
     role: yup
       .string()
@@ -61,6 +71,8 @@ export function createProfileIdentityEditorSchema(interestIds: string[]) {
 export type ProfileIdentityEditorValues = {
   fullName: string;
   phone: string;
+  email: string;
+  gender: "MALE" | "FEMALE";
   city: string;
   role: (typeof ROLE_VALUES)[number];
   interests: string[];
